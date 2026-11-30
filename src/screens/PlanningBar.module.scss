@@ -1,0 +1,181 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 8px 10px;
+  border-radius: t.$r;
+  background: t.$surface-1;
+  transition: box-shadow t.$fast;
+
+  @include t.edge(t.$line-thin);
+
+  // Включённый режим обведён акцентом и липнет к верху: пока идёт выбор, кнопка «Закончить
+  // планирование» должна оставаться на виду при прокрутке длинного проекта.
+  // Слой выше липкой панели периода в календаре (`Calendar .bar`, z-30): они прилипают к
+  // одной линии, и при выборе задач недели главная здесь — панель режима, а не стрелки дат.
+  &._on {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: t.$surface-2;
+
+    @include t.edge(t.$accent-stroke);
+
+    @include t.mobile {
+      top: 52px;
+    }
+  }
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  font-size: 18px;
+  color: t.$tertiary;
+}
+
+.idle {
+  flex: 1;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+
+  // На узком экране слово «Неделя» не растягивается на весь ряд: иначе стрелки уезжают на
+  // свою строку, и липкая панель съедает четверть экрана.
+  @include t.mobile {
+    flex: none;
+  }
+}
+
+.goal {
+  color: t.$ink;
+  font-weight: 600;
+
+  @include t.body;
+}
+
+.target {
+  color: t.$muted;
+
+  @include t.numeric;
+}
+
+.hint {
+  color: t.$tertiary;
+
+  @include t.caption;
+
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.days {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.day {
+  @include t.button-ghost;
+
+  font-size: 12px;
+
+  &._on {
+    background: t.$accent-overlay;
+    color: t.$accent;
+  }
+}
+
+.count {
+  flex: none;
+  color: t.$muted;
+
+  @include t.numeric;
+}
+
+// Тот же кластер шага по периоду, что в панели календаря: языка «стрелка — подпись — стрелка»
+// в системе один, и заводить второй ради планирования незачем.
+.weekPick {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.step {
+  @include t.icon-button;
+
+  font-size: 17px;
+
+  // Палец бьёт по 40×40, а квадрат остаётся 26px и на прежнем месте: зона растянута
+  // псевдоэлементом, поэтому ни раскладка, ни подсветка hover не меняются.
+  @include t.mobile {
+    position: relative;
+    touch-action: manipulation;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+    }
+  }
+}
+
+// Ширина зафиксирована, чтобы стрелки не приплясывали между «20 — 26 июля» и
+// «27 июля — 2 августа». 13px, а не 12: подпись перестала быть заголовком режима и стала
+// значением контрола — того же размера, что значение в поле даты, где дату тоже меняют.
+.weekLabel {
+  min-width: 152px;
+  text-align: center;
+  color: t.$ink;
+
+  @include t.numeric;
+
+  font-size: 13px;
+  line-height: 18px;
+
+  @include t.mobile {
+    min-width: 0;
+  }
+}
+
+// Ориентир приглушённым текстом, а не чипом: панель в режиме уже обведена акцентом и держит
+// внутри акцентную кнопку — третье акцентное пятно обесценило бы акцент.
+.rel {
+  flex: none;
+  margin-left: 4px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+
+  // Кнопки всегда своим рядом и во всю ширину: главное действие не должно оказаться
+  // обрезком в 90px справа от счётчика.
+  @include t.mobile {
+    flex: 1 0 100%;
+
+    > :first-child {
+      flex: 1;
+    }
+  }
+}

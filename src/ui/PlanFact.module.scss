@@ -1,0 +1,67 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.figures {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.value {
+  color: t.$ink;
+
+  @include t.numeric;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.label {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  border-radius: t.$r-xs;
+}
+
+// Ширина сегмента приходит долей периода, поэтому растягиваться он не должен.
+.segment {
+  flex: none;
+  border-radius: t.$r-xs;
+
+  &._rest {
+    background: t.$line;
+  }
+
+  &._done {
+    background: t.$ok;
+  }
+
+  &._killed {
+    background: t.$danger;
+  }
+}
+
+// Пустой период — одна серая полоса во всю ширину: «ничего не было» тоже сообщение.
+.empty {
+  flex: 1;
+  border-radius: t.$r-xs;
+  background: t.$line;
+}

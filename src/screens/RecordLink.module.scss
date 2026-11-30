@@ -1,0 +1,27 @@
+@use "ui/theme" as t;
+
+.root {
+  display: grid;
+  gap: 16px;
+  max-width: 840px;
+
+  h1 {
+    margin: 0;
+
+    @include t.body;
+  }
+
+  p {
+    margin: 0;
+    color: t.$muted;
+  }
+
+  a {
+    color: t.$accent;
+  }
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

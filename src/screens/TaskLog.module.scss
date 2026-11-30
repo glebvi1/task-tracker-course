@@ -1,0 +1,129 @@
+@use "ui/theme" as t;
+
+.root {
+  margin-top: 28px;
+}
+
+.head {
+  margin-bottom: 8px;
+
+  @include t.section-title;
+}
+
+// ─── Композер ──────────────────────────────────────────────────────────────────
+
+.composer {
+  margin-bottom: 14px;
+}
+
+// В покое поле — одна строка: лог дописывают одной фразой чаще, чем абзацем, и пустой
+// прямоугольник в полэкрана намекал бы на обратное.
+.entry {
+  @include t.textarea;
+
+  min-height: 38px;
+  line-height: 20px;
+  resize: none;
+
+  // Размер придёт из `field`, здесь только высота строки под него.
+  @include t.mobile {
+    min-height: 42px;
+    line-height: 22px;
+  }
+
+  transition:
+    background t.$fast,
+    box-shadow t.$fast,
+    min-height t.$fast;
+
+  &:focus,
+  &:not(:placeholder-shown) {
+    min-height: 84px;
+  }
+}
+
+.send {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+// ─── Лента ─────────────────────────────────────────────────────────────────────
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Свою запись от агентской отличает вес поверхности, а не цвет: цвет в системе занят
+// смыслом проекта и статуса. Агентская — прозрачная, с рельсом слева; своя — карточка.
+.record {
+  padding: 14px 16px;
+  border-radius: t.$r;
+  box-shadow: inset 2px 0 0 t.$line;
+
+  &._own {
+    background: t.$surface-2;
+
+    @include t.edge(t.$line);
+  }
+}
+
+.recordHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.stamp {
+  color: t.$muted;
+
+  @include t.numeric;
+}
+
+.drop {
+  @include t.icon-button;
+
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    background t.$fast,
+    color t.$fast,
+    opacity t.$fast;
+
+  &:hover:not(:disabled) {
+    color: t.$danger;
+    background: t.$danger-bg;
+  }
+}
+
+.record:hover .drop,
+.record:focus-within .drop {
+  opacity: 1;
+}
+
+// На тач-устройствах наведения нет — кнопку показываем всегда.
+@media (hover: none) {
+  .drop {
+    opacity: 1;
+  }
+}
+
+.text {
+  @include t.body;
+}
+
+.hint {
+  margin-top: 2px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}

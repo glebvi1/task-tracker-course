@@ -1,0 +1,361 @@
+@use "ui/theme" as t;
+
+.eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  color: t.$muted;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  min-height: 220px;
+  margin-bottom: 28px;
+  padding: 28px 30px 60px;
+  overflow: hidden;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 80% 0, t.$accent-surface, transparent 65%),
+    t.$surface-1;
+}
+
+.heroCopy {
+  align-self: center;
+
+  h2 {
+    margin: 15px 0 24px;
+    font-size: clamp(25px, 2.6vw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+  }
+
+  a {
+    color: t.$accent;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.heroLabel {
+  color: t.$accent;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heroProgress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 124px;
+  height: 124px;
+
+  strong {
+    font-size: 29px;
+    font-weight: 600;
+  }
+
+  > span {
+    color: t.$muted;
+    font-size: 10px;
+  }
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5px;
+}
+
+.ringTrack {
+  stroke: t.$control;
+}
+
+.ringFill {
+  stroke: t.$accent;
+  stroke-linecap: round;
+}
+
+.heroFoot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 15px 30px;
+  border-top: 1px solid t.$line;
+  color: t.$muted;
+  font-size: 11px;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid t.$line;
+  border-radius: 10px;
+  background: t.$surface-1;
+
+  &:focus-within {
+    border-color: t.$accent-stroke;
+  }
+}
+
+.addMark {
+  display: flex;
+  color: t.$muted;
+  font-size: 16px;
+}
+
+.addInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: t.$ink;
+  font-family: t.$sans;
+
+  @include t.body;
+
+  &::placeholder {
+    color: t.$muted;
+  }
+
+  @include t.mobile {
+    font-size: 16px;
+  }
+}
+
+.addSubmit {
+  @include t.button-primary;
+
+  flex: none;
+}
+
+.blank {
+  margin-top: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.row {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 14px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+  transition:
+    border-color t.$fast,
+    background t.$fast;
+
+  &:hover {
+    border-color: t.$accent-stroke;
+    background: t.$surface-2;
+  }
+
+  &._archived {
+    opacity: 0.65;
+  }
+}
+
+.grid .row {
+  margin-bottom: 0;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: 23px 24px 48px;
+  color: t.$ink;
+  text-decoration: none;
+
+  &:hover {
+    color: t.$ink;
+    text-decoration: none;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.projectMark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid currentcolor;
+  border-radius: 12px;
+  background: t.$control;
+  font-size: 22px;
+}
+
+.open {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+  color: t.$muted;
+}
+
+.note {
+  display: -webkit-box;
+  min-height: 36px;
+  margin: 8px 0 17px;
+  overflow: hidden;
+  color: t.$muted;
+  font-size: 12px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.progressLine {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 20px;
+  color: t.$muted;
+  font-size: 10px;
+}
+
+.track {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: t.$control;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+}
+
+.cardBottom {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid t.$line;
+
+  strong {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.nextLabel {
+  margin-bottom: 5px;
+  color: t.$muted;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stats {
+  margin-top: 5px;
+  color: t.$muted;
+  font-size: 10px;
+}
+
+.actions {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.action {
+  @include t.button-ghost;
+
+  font-size: 11px;
+}
+
+.drop {
+  @include t.icon-button;
+
+  font-size: 16px;
+
+  &:hover {
+    color: t.$danger;
+    background: t.$danger-bg;
+  }
+}
+
+._system .name {
+  min-height: 220px;
+  padding-bottom: 24px;
+}
+
+@include t.mobile {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 24px 20px 64px;
+  }
+
+  .heroProgress {
+    width: 90px;
+    height: 90px;
+
+    strong {
+      font-size: 23px;
+    }
+  }
+
+  .heroCopy h2 {
+    font-size: 24px;
+  }
+
+  .heroFoot {
+    padding: 14px 20px;
+    font-size: 10px;
+  }
+}

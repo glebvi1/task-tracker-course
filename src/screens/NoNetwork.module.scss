@@ -1,0 +1,16 @@
+@use "ui/theme" as t;
+
+.root {
+  margin-top: 48px;
+
+  @include t.mobile {
+    margin-top: 24px;
+  }
+}
+
+// Единственное действие экрана в метро нажимают на ходу — 34px кнопки мало.
+.go {
+  @include t.mobile {
+    min-height: 44px;
+  }
+}

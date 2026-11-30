@@ -1,0 +1,70 @@
+@use "ui/theme" as t;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.root {
+  @include t.scrubber;
+  @include t.focus-edge;
+
+  border-radius: t.$r-xs;
+
+  &._disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.track {
+  @include t.scrubber-track;
+
+  .root._dragging & {
+    height: 6px;
+  }
+}
+
+.saved {
+  @include t.scrubber-layer(t.$tertiary);
+}
+
+.played {
+  @include t.scrubber-layer(t.$accent);
+
+  left: 0;
+}
+
+.thumb {
+  @include t.scrubber-thumb;
+
+  .root._dragging & {
+    height: 20px;
+  }
+}
+
+.bubble {
+  @include t.scrub-bubble;
+
+  @include t.mobile {
+    bottom: calc(100% + 56px);
+  }
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  color: t.$muted;
+  transition: color t.$fast;
+
+  @include t.numeric;
+
+  &._dragging {
+    color: t.$ink;
+  }
+
+  @include t.desktop {
+    margin-top: -4px;
+  }
+}

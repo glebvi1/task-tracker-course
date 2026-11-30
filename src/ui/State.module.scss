@@ -1,0 +1,94 @@
+@use "ui/theme" as t;
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.bar {
+  height: 24px;
+  border-radius: t.$r-xs;
+  background: t.$surface-2;
+  animation: pulse 1.4s ease-in-out infinite;
+
+  &:nth-child(2) {
+    width: 78%;
+    animation-delay: 0.12s;
+  }
+
+  &:nth-child(3) {
+    width: 62%;
+    animation-delay: 0.24s;
+  }
+
+  &:nth-child(4) {
+    width: 84%;
+    animation-delay: 0.36s;
+  }
+
+  &:nth-child(5) {
+    width: 54%;
+    animation-delay: 0.48s;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.empty {
+  padding: 20px 16px;
+  border-radius: t.$r;
+  background: t.$accent-surface;
+  text-align: center;
+}
+
+.emptyTitle {
+  color: t.$muted;
+  font-weight: 500;
+
+  @include t.body;
+}
+
+.emptyHint {
+  margin: 6px 0 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.emptyAction {
+  margin-top: 12px;
+}
+
+.failure {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: t.$r;
+  background: t.$danger-bg;
+
+  @include t.body-s;
+}
+
+.failureText {
+  flex: 1;
+  color: t.$ink;
+}
+
+.retry {
+  @include t.button-secondary;
+
+  padding: 4px 10px;
+  font-size: 12px;
+}

@@ -1,0 +1,75 @@
+@use "ui/theme" as t;
+
+.root {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.trigger {
+  @include t.icon-button;
+
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  touch-action: manipulation;
+
+  &._open {
+    background: t.$control-hover;
+    color: t.$ink;
+  }
+
+  // Под пальцем цель 40×40, но раскладку прирост не двигает.
+  @media (hover: none) {
+    width: 40px;
+    height: 40px;
+    margin: -6px;
+  }
+}
+
+.list {
+  @include t.menu;
+
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 50;
+
+  &[data-up="true"] {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  font-size: 16px;
+  color: t.$tertiary;
+}
+
+// После `.icon`: иконка опасного пункта перекрашивается более специфичным селектором.
+.item {
+  @include t.menu-item;
+
+  white-space: nowrap;
+
+  &._danger {
+    margin-top: 4px;
+    color: t.$danger;
+
+    .icon {
+      color: t.$danger;
+    }
+  }
+}
+
+.label {
+  flex: 1;
+}
+
+.hint {
+  color: t.$tertiary;
+
+  @include t.caption;
+}

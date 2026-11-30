@@ -1,0 +1,140 @@
+@use "ui/theme" as t;
+
+.root {
+  position: relative;
+}
+
+.auth {
+  @include t.banner(t.$warn, t.$warn-bg);
+
+  margin-bottom: 12px;
+}
+
+.authText {
+  flex: 1;
+}
+
+.head {
+  display: block;
+}
+
+// Панель режима липкая, как панель периода календаря: переключатель и поиск нужны и из
+// середины длинного списка.
+.bar {
+  position: sticky;
+  top: 76px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  background: t.$bg;
+  box-shadow: inset 0 -1px 0 t.$line-thin;
+
+  @include t.mobile {
+    top: 116px;
+    gap: 8px;
+    padding: 8px 0;
+  }
+}
+
+.modes {
+  @include t.segmented;
+
+  @include t.mobile {
+    flex: 1;
+  }
+}
+
+.mode {
+  @include t.segment;
+
+  flex: none;
+  padding: 6px 14px;
+
+  @include t.mobile {
+    flex: 1;
+    padding: 9px 4px;
+  }
+}
+
+.offline {
+  display: inline-flex;
+  flex: none;
+}
+
+.barAdd {
+  display: none !important;
+
+  @include t.mobile {
+    display: inline-flex !important;
+    min-height: 36px;
+  }
+}
+
+.barSearch {
+  width: 280px;
+  margin-left: auto;
+
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.searchRow {
+  display: none;
+
+  @include t.mobile {
+    display: block;
+    margin-top: 8px;
+  }
+}
+
+.search {
+  position: relative;
+  display: block;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  display: flex;
+  color: t.$tertiary;
+  font-size: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchField {
+  @include t.field;
+
+  padding-left: 32px;
+}
+
+.drop {
+  @include t.backdrop;
+
+  z-index: 55;
+  left: 244px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+
+  @include t.mobile {
+    left: 0;
+  }
+}
+
+.dropPanel {
+  display: grid;
+  place-items: center;
+  width: 320px;
+  height: 128px;
+  border-radius: t.$r;
+  background: t.$surface-1;
+  color: t.$ink;
+
+  @include t.body;
+  @include t.edge(t.$accent-stroke);
+}

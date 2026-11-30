@@ -1,0 +1,48 @@
+@use "ui/theme" as t;
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// Запись лога — строка, а не карточка: их за день бывает два десятка, и рамка вокруг
+// каждой превратила бы ленту в список коробок.
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.at {
+  flex: none;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.what {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.text {
+  color: t.$muted;
+  white-space: pre-wrap;
+
+  @include t.body-s;
+}

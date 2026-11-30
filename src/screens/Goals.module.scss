@@ -1,0 +1,303 @@
+@use "ui/theme" as t;
+
+.root {
+  padding: 18px;
+  border-radius: t.$r;
+  background: t.$surface-1;
+
+  @include t.edge(t.$line-thin);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  color: t.$ink;
+
+  @include t.h2;
+}
+
+.note {
+  max-width: 640px;
+  margin: 4px 0 0;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.tally {
+  display: flex;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 12px 0;
+  box-shadow:
+    inset 0 1px 0 t.$line-thin,
+    inset 0 -1px 0 t.$line-thin;
+}
+
+.tallyItem {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: t.$muted;
+
+  @include t.body-s;
+
+  strong {
+    color: t.$ink;
+    font-family: t.$mono;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+  color: t.$muted;
+
+  @include t.body-s;
+  @include t.edge;
+
+  strong {
+    color: t.$ink;
+
+    @include t.body-lg;
+  }
+}
+
+.group {
+  margin-top: 20px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  h3 {
+    margin: 0;
+
+    @include t.section-title;
+  }
+
+  span {
+    color: t.$tertiary;
+
+    @include t.numeric;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge;
+
+  &._done {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px t.$line-thin;
+  }
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+}
+
+.project {
+  display: flex;
+}
+
+.description {
+  color: t.$ink;
+  white-space: pre-wrap;
+
+  @include t.body-lg;
+}
+
+._done .description {
+  color: t.$muted;
+  text-decoration: line-through;
+  text-decoration-color: t.$tertiary;
+}
+
+.criterion {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: t.$r-xs;
+  background: t.$bg;
+  color: t.$muted;
+  white-space: pre-wrap;
+
+  @include t.body-s;
+}
+
+.criterionLabel {
+  color: t.$tertiary;
+
+  @include t.label;
+}
+
+.iconAction {
+  @include t.icon-button;
+
+  font-size: 16px;
+
+  &:hover {
+    color: t.$danger;
+    background: t.$danger-bg;
+  }
+}
+
+.form,
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge;
+}
+
+.edit {
+  margin-top: 0;
+}
+
+.formHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.formTitle {
+  @include t.h3;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  @include t.label;
+}
+
+.select {
+  @include t.select;
+}
+
+.textarea {
+  @include t.textarea;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.done {
+  margin-top: 20px;
+  padding-top: 12px;
+  box-shadow: inset 0 1px 0 t.$line-thin;
+}
+
+.doneSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: t.$muted;
+  cursor: pointer;
+  list-style: none;
+
+  @include t.section-title;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.doneCount {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.chevron {
+  display: flex;
+  margin-left: auto;
+  font-size: 16px;
+  transition: transform t.$slow;
+}
+
+.done[open] {
+  .doneSummary {
+    margin-bottom: 8px;
+  }
+
+  .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+@include t.mobile {
+  .root {
+    padding: 14px 12px;
+  }
+
+  .head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tally {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+}

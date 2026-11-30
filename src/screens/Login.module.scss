@@ -1,0 +1,62 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px;
+  background: t.$bg;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 24px 24px;
+
+  @include t.panel;
+}
+
+.brand {
+  display: flex;
+  justify-content: center;
+}
+
+.lead {
+  margin: 14px 0 24px;
+  color: t.$tertiary;
+  text-align: center;
+
+  @include t.body-s;
+}
+
+.label {
+  margin-bottom: 6px;
+
+  @include t.label;
+}
+
+.field {
+  @include t.field;
+
+  letter-spacing: 0.08em;
+}
+
+.rejected {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: t.$r-xs;
+  background: t.$danger-bg;
+  color: t.$ink;
+
+  @include t.body-s;
+}
+
+.submit {
+  @include t.button-primary;
+
+  margin-top: 16px;
+  padding: 10px 14px;
+}

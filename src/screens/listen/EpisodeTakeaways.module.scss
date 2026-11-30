@@ -1,0 +1,35 @@
+@use "ui/theme" as t;
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0;
+
+  @include t.section-title;
+}
+
+.count {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.general {
+  margin: 16px 0 8px;
+
+  @include t.section-title;
+}

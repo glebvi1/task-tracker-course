@@ -1,0 +1,7 @@
+@use "ui/theme" as t;
+
+.field {
+  @include t.field;
+
+  margin-top: 12px;
+}

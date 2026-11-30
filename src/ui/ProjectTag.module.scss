@@ -1,0 +1,31 @@
+@use "ui/theme" as t;
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  max-width: 160px;
+  padding: 1px 7px;
+  border-radius: t.$r-xs;
+  color: t.$muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include t.caption;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+
+  // Единственное исключение из правила «радиус не больше 8px» — точка-метка.
+  border-radius: 50%;
+
+  // Служебный проект цветной метки не получает: цвет в этой системе несёт смысл, а
+  // «Разное» и «Календарь» смысла в общем ряду не добавляют.
+  &._muted {
+    background: t.$tertiary;
+  }
+}

@@ -1,0 +1,96 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+
+  @include t.card;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kind {
+  color: t.$ink;
+  font-weight: 600;
+
+  @include t.body;
+}
+
+.when {
+  flex: 1;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.role {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.at {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.blank {
+  margin: 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+// Рельс слева вместо кавычек: текст ментора — чужой голос в интерфейсе, и отделяет его
+// та же внутренняя тень, что рисует все границы системы.
+.quote {
+  padding-left: 14px;
+  box-shadow: inset 2px 0 0 t.$accent-stroke;
+}
+
+.text {
+  max-width: 72ch;
+  margin: 0;
+  color: t.$muted;
+  white-space: pre-wrap;
+
+  @include t.body;
+
+  line-height: 22px;
+
+  // Свёрнутый разбор — ровно три строки. Ограничение по высоте, а не по числу строк:
+  // `line-clamp` тянет за собой вендорные свойства ради того же результата.
+  &._cut {
+    max-height: 66px;
+    overflow: hidden;
+  }
+}
+
+.more {
+  @include t.button-ghost;
+
+  margin: 4px 0 0 -8px;
+  padding: 2px 8px;
+  color: t.$accent;
+  font-size: 12px;
+}
+
+.build {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.broken {
+  color: t.$danger;
+
+  @include t.caption;
+}

@@ -1,0 +1,432 @@
+@use "ui/theme" as t;
+
+.back {
+  @include t.button-secondary;
+}
+
+.crumb {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: t.$tertiary;
+  font-family: t.$sans;
+
+  @include t.body-s;
+
+  &:hover {
+    color: t.$accent;
+    text-decoration: none;
+  }
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+// Название правится по месту: заголовок и есть поле, отдельной формы переименования нет.
+.titleInput {
+  @include t.inline-field;
+  @include t.h1;
+
+  // Ширину строки на телефоне освобождает `PageHead`: там заголовок получает собственный ряд,
+  // а кнопки шапки уходят под него.
+  flex: 1;
+  min-width: 0;
+}
+
+// Имя служебного проекта не правится, поэтому и полем не притворяется.
+.titleFixed {
+  color: t.$muted;
+
+  @include t.h1;
+}
+
+.note {
+  @include t.textarea;
+
+  resize: none;
+  min-height: 0;
+  margin: -8px 0 4px;
+  background: transparent;
+  box-shadow: none;
+  color: t.$muted;
+
+  @include t.body-s;
+
+  // Заметка — поле ввода, и на телефоне ей нужны те же 16px, что и всем остальным: иначе
+  // фокус в ней увеличит вьюпорт. Правило идёт после `body-s`, потому что тот перебивает
+  // мобильный размер, приходящий из `field`.
+  @include t.mobile {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  &:hover {
+    background: t.$accent-surface;
+  }
+
+  &:focus {
+    background: t.$control;
+    box-shadow: inset 0 0 0 1px t.$accent-stroke;
+  }
+}
+
+.drop {
+  @include t.icon-button;
+
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+
+  &:hover {
+    color: t.$danger;
+    background: t.$danger-bg;
+  }
+}
+
+.block {
+  margin-top: 18px;
+  padding: 24px 26px 16px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  &._current {
+    border-color: t.$accent-stroke;
+    background:
+      linear-gradient(120deg, t.$accent-surface, transparent 50%), t.$surface-1;
+  }
+
+  &._carryover {
+    border-color: t.$warn;
+  }
+
+  @include t.mobile {
+    padding: 18px 16px 14px;
+  }
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.blockTitle {
+  @include t.section-title;
+}
+
+.weekStep {
+  @include t.icon-button;
+
+  flex: none;
+}
+
+.weekToday {
+  @include t.button-secondary;
+}
+
+.blockNote {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.sprintTitle {
+  @include t.inline-field;
+  @include t.h3;
+
+  flex: 1;
+  min-width: 120px;
+
+  // Спринт чаще всего живёт без имени, и подпись-подсказка («22 — 28 июля») здесь не
+  // приглашение заполнить поле, а нормальное название по умолчанию.
+  &::placeholder {
+    color: t.$muted;
+    font-weight: 500;
+  }
+}
+
+// Прошедшая неделя не гасится целиком — иначе поблёкли бы и поля дат, и кнопки. Тускнеет
+// только её заголовок: длинный хвост закрытых недель должен отступать на второй план.
+.block._past .sprintTitle {
+  color: t.$muted;
+}
+
+// Поля дат раскрывают календарь вниз — соседние блоки не должны его подрезать.
+.dates {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  width: 260px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.adder {
+  margin-top: 10px;
+}
+
+// История не конкурирует с текущей работой: одна спокойная плашка внизу раскрывает
+// закрытые строки только по явному запросу.
+.completed {
+  margin-top: 32px;
+}
+
+.completedHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 0;
+  color: t.$tertiary;
+  cursor: pointer;
+  user-select: none;
+
+  @include t.section-title;
+
+  &::marker {
+    color: t.$tertiary;
+  }
+
+  &:hover {
+    color: t.$muted;
+  }
+}
+
+.completedCount {
+  @include t.numeric;
+}
+
+.completedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.completedGroup {
+  padding: 18px 20px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+}
+
+.completedGroupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.completedGroupTitle {
+  color: t.$muted;
+
+  @include t.section-title;
+}
+
+.completedDates {
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.completedEmpty {
+  margin: 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.completedTail {
+  margin: 8px 0 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.completedRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.carryoverGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.carryoverGroup + .carryoverGroup {
+  padding-top: 12px;
+  border-top: 1px solid t.$line;
+}
+
+.description {
+  max-width: 680px;
+  margin: -12px 0 26px;
+  color: t.$muted;
+  white-space: pre-wrap;
+
+  @include t.body-s;
+}
+
+.tabs {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid t.$line;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: t.$muted;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      border-bottom-color: t.$accent;
+      color: t.$ink;
+    }
+
+    span {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: t.$control;
+      font-size: 10px;
+    }
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  gap: 22px;
+
+  @media (width <= 1200px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mainColumn {
+  min-width: 0;
+
+  > .block:first-child {
+    margin-top: 0;
+  }
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  @media (width <= 1200px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include t.mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summaryCard,
+.goalCard {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 14px;
+    color: t.$muted;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.$accent;
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+  }
+}
+
+.overall {
+  display: block;
+  margin-bottom: 8px;
+  color: t.$accent;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: t.$control;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: t.$accent;
+}
+
+.goalCard {
+  max-width: 820px;
+}
+
+.goalHint {
+  color: t.$muted;
+}
+
+.goalCard .note {
+  margin: 0;
+  padding: 14px;
+  background: t.$control;
+
+  @include t.edge;
+}
+
+@include t.mobile {
+  .tabs {
+    gap: 18px;
+
+    button {
+      gap: 5px;
+      font-size: 11px;
+    }
+  }
+}

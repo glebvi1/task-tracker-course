@@ -1,0 +1,30 @@
+@use "ui/theme" as t;
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  flex: none;
+  border-radius: t.$r;
+  background: t.$accent-overlay;
+  color: t.$accent;
+
+  @include t.edge(t.$accent-stroke);
+}
+
+.word {
+  color: t.$ink;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+
+  @include t.body-lg;
+}

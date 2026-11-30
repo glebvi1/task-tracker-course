@@ -1,0 +1,20 @@
+@use "ui/theme" as t;
+
+.splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  background: t.$bg;
+  animation: appear 0.6s ease both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.6;
+  }
+}

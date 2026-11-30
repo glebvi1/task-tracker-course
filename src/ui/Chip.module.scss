@@ -1,0 +1,49 @@
+@use "ui/theme" as t;
+
+.root {
+  @include t.chip;
+}
+
+.accent {
+  background: t.$accent-overlay;
+  color: t.$accent;
+
+  @include t.edge(t.$accent-stroke);
+}
+
+.ok {
+  background: t.$ok-bg;
+  color: t.$ok;
+
+  @include t.edge(t.$ok-bg);
+}
+
+.warn {
+  background: t.$warn-bg;
+  color: t.$warn;
+
+  @include t.edge(t.$warn-bg);
+}
+
+.danger {
+  background: t.$danger-bg;
+  color: t.$danger;
+
+  @include t.edge(t.$danger-bg);
+}
+
+.off {
+  background: t.$accent-surface;
+  color: t.$muted;
+  box-shadow: none;
+}
+
+._mono {
+  font-family: t.$mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  display: flex;
+  font-size: 12px;
+}

@@ -1,0 +1,289 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 10px 0 16px;
+  border-bottom: 1px solid t.$line-thin;
+}
+
+.period {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+
+  @include t.mobile {
+    width: 100%;
+  }
+}
+
+.step {
+  @include t.icon-button;
+
+  width: 32px;
+  height: 32px;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+  background: t.$surface-1;
+}
+
+.periodLabel {
+  margin: 0;
+  min-width: 0;
+
+  @include t.h3;
+
+  @include t.mobile {
+    flex: 1;
+    text-align: center;
+
+    @include t.body-lg;
+  }
+}
+
+.modes {
+  @include t.segmented;
+
+  margin-left: auto;
+}
+
+.mode {
+  @include t.segment;
+
+  padding: 8px 14px;
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  @include t.mobile {
+    padding: 10px;
+  }
+}
+
+.overviewHint {
+  margin: 0 0 16px;
+  color: t.$muted;
+
+  @include t.body;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.weekdays {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.day {
+  @include t.focus-edge;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px;
+  border: none;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 t.$line-thin;
+  background: t.$surface-1;
+  color: t.$muted;
+  font: inherit;
+  cursor: pointer;
+  transition: background t.$fast;
+
+  &:hover {
+    background: t.$control-hover;
+  }
+
+  &._recorded {
+    background: t.$accent-surface;
+  }
+
+  &._today {
+    color: t.$accent;
+
+    @include t.edge(t.$accent-stroke);
+  }
+
+  &._outside {
+    opacity: 0.45;
+  }
+
+  @include t.mobile {
+    min-height: 72px;
+    padding: 8px;
+  }
+}
+
+.dayNumber {
+  @include t.numeric;
+}
+
+.dayCount {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: t.$accent;
+
+  @include t.caption;
+}
+
+.countLabel {
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: t.$accent;
+  border-radius: 50%;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: t.$muted;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px 28px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  @include t.mobile {
+    padding: 0 16px;
+  }
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  padding: 24px 0;
+  border-bottom: 1px solid t.$line-thin;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @include t.mobile {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.entryHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: t.$muted;
+
+  button {
+    padding: 4px 0;
+    font-size: 11px;
+  }
+
+  @include t.caption;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.input {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid t.$line;
+  border-radius: t.$r;
+  background: t.$bg;
+  color: t.$ink;
+  font: inherit;
+  line-height: 1.7;
+}
+
+.input:focus {
+  outline: 1px solid t.$accent;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.failure {
+  margin: 0;
+  color: t.$danger;
+}

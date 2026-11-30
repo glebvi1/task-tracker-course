@@ -1,0 +1,125 @@
+@use "ui/theme" as t;
+
+// ─── Шапка ─────────────────────────────────────────────────────────────────────
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 16px;
+
+  @include t.mobile {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.title {
+  flex: 1;
+
+  @include t.h2;
+
+  // На телефоне название занимает свою строку целиком. Без этого переносится не ряд кнопок
+  // статуса (он `flex: none`), а само название — оно сжимается до трёх букв в столбик.
+  @include t.mobile {
+    flex: 1 0 100%;
+  }
+}
+
+// Статусы стоят у названия, а не среди полей: это не свойство задачи в одном ряду с
+// датой, а то, в каком она состоянии — первое, что о ней хотят узнать и поменять.
+.statuses {
+  @include t.segmented;
+
+  flex: none;
+  padding-top: 2px;
+}
+
+.status {
+  @include t.segment;
+
+  flex: none;
+  padding: 8px 12px;
+}
+
+// ─── Поля ──────────────────────────────────────────────────────────────────────
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+  padding: 22px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  // Четыре колонки живут только на широком мониторе: ниже поля начали бы жаться, и
+  // «дата + время» перестали бы помещаться в пару.
+  @media (width <= 1180px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include t.mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &._wide {
+    grid-column: span 2;
+
+    @include t.mobile {
+      grid-column: auto;
+    }
+  }
+}
+
+.label {
+  @include t.section-title;
+}
+
+.select {
+  @include t.select;
+}
+
+.withDot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.time {
+  width: 116px;
+  flex: none;
+}
+
+.day {
+  @include t.segment;
+
+  flex: none;
+  padding: 8px 12px;
+}
+
+.note {
+  color: t.$tertiary;
+
+  @include t.caption;
+}

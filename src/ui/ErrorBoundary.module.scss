@@ -1,0 +1,35 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px;
+  background: t.$bg;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 24px;
+
+  @include t.card;
+}
+
+.title {
+  color: t.$ink;
+
+  @include t.h3;
+}
+
+.text {
+  margin: 10px 0 20px;
+  color: t.$muted;
+
+  @include t.body;
+}
+
+.button {
+  @include t.button-primary;
+}

@@ -1,0 +1,433 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 78% -18%, #29243d66, transparent 43%), t.$bg;
+}
+
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border: 1px solid t.$line-thin;
+  border-radius: 12px;
+  background: t.$surface-1;
+  color: t.$ink;
+  font-size: 13px;
+
+  button {
+    padding: 8px 12px;
+    border: 1px solid t.$line-thin;
+    border-radius: 8px;
+    background: t.$bg;
+    color: t.$accent;
+    cursor: pointer;
+  }
+}
+
+// ─── Сайдбар (десктоп) ─────────────────────────────────────────────────────────
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 244px;
+  height: 100%;
+  padding: 27px 18px 18px;
+  background: t.$bg;
+  overflow-y: auto;
+  box-shadow: inset -1px 0 0 t.$line-thin;
+
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.brand {
+  padding: 0 10px 36px;
+}
+
+.navLabel {
+  padding: 0 12px;
+  margin-bottom: 13px;
+  color: t.$tertiary;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.count {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: t.$surface-2;
+  color: t.$muted;
+  font-size: 11px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.linkIcon {
+  display: flex;
+  flex: none;
+  font-size: 18px;
+  color: t.$tertiary;
+  transition: color t.$fast;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  color: t.$muted;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background t.$fast,
+    color t.$fast;
+
+  @include t.body;
+
+  &:hover {
+    background: t.$accent-surface;
+    color: t.$ink;
+    text-decoration: none;
+  }
+
+  &._on {
+    background: t.$control;
+    color: t.$ink;
+    font-weight: 600;
+  }
+
+  &._on .linkIcon {
+    color: t.$accent;
+  }
+}
+
+// ─── Дерево проектов ───────────────────────────────────────────────────────────
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.branch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  .link {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.toggle {
+  @include t.icon-button;
+
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  transform: rotate(-90deg);
+  transition:
+    transform t.$slow,
+    background t.$fast,
+    color t.$fast;
+
+  &._open {
+    transform: rotate(0deg);
+  }
+}
+
+.leaves {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  // Отступ под иконкой раздела: список читается веткой, а не вторым уровнем меню.
+  margin: 2px 0 0 18px;
+  padding-left: 8px;
+  box-shadow: inset 1px 0 0 t.$line-thin;
+}
+
+.leaf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: t.$r-xs;
+  color: t.$muted;
+  text-decoration: none;
+  transition:
+    background t.$fast,
+    color t.$fast;
+
+  @include t.body-s;
+
+  &:hover {
+    background: t.$accent-surface;
+    color: t.$ink;
+    text-decoration: none;
+  }
+
+  &._on {
+    background: t.$accent-overlay;
+    color: t.$ink;
+    font-weight: 600;
+  }
+
+  // Служебный проект («Разное», «Календарь») не должен спорить за внимание с рабочими.
+  &._system {
+    color: t.$tertiary;
+  }
+}
+
+.leafName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.systemHead {
+  margin: 8px 0 2px;
+  padding: 0 8px;
+  color: t.$tertiary;
+
+  @include t.section-title;
+}
+
+.blank {
+  padding: 4px 8px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+// Подвал сайдбара: настройки и выход. Они не в `.nav`, потому что `.nav` — это маршруты,
+// а у настроек маршрута нет; и не наверху, потому что верх занят брендом и деревом
+// проектов — самым частым местом, а редкая настройка отбирала бы там первую строку.
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: t.$r-xs;
+  background: transparent;
+  color: t.$tertiary;
+  cursor: pointer;
+  transition:
+    background t.$fast,
+    color t.$fast;
+
+  @include t.body;
+
+  &:hover {
+    background: t.$accent-surface;
+    color: t.$ink;
+  }
+}
+
+// ─── Шапка (телефон) ───────────────────────────────────────────────────────────
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 12px 0 14px;
+  background: t.$surface-1;
+  box-shadow: inset 0 -1px 0 t.$line-thin;
+
+  @include t.mobile {
+    display: flex;
+  }
+}
+
+// Действия шапки: настройки, затем выход — деструктивное последним и крайним.
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.topLogout {
+  @include t.icon-button;
+
+  font-size: 18px;
+}
+
+// ─── Содержимое ────────────────────────────────────────────────────────────────
+
+.content {
+  flex: 1;
+  min-width: 0;
+  margin-left: 244px;
+
+  @include t.mobile {
+    margin-left: 0;
+    padding-top: 52px;
+    padding-bottom: 100px;
+  }
+}
+
+.inner {
+  // Длина строки важнее ширины экрана: на списке задач глазу нужен короткий обратный ход.
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 36px 38px 60px;
+
+  &._report {
+    // Аналитическому отчёту нужна ширина для параллельных сигналов и навигации по целям.
+    max-width: 1600px;
+  }
+
+  @include t.mobile {
+    padding: 25px 18px 32px;
+  }
+}
+
+// ─── Нижние вкладки (телефон) ──────────────────────────────────────────────────
+
+.tabs {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  z-index: 20;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  padding: 6px 4px;
+  display: none;
+  overflow-x: auto;
+  background: t.$surface-1;
+  box-shadow: inset 0 1px 0 t.$line-thin;
+
+  @include t.scroll;
+
+  @include t.mobile {
+    display: flex;
+  }
+}
+
+.tabIcon {
+  position: relative;
+  display: flex;
+  font-size: 20px;
+  transition: color t.$fast;
+}
+
+// Индикатор «играет» горит и на неактивной вкладке — ради этого он и есть. В сайдбаре — на
+// месте счётчика в конце строки, на вкладке — в углу иконки, без подложки и выреза.
+.linkBars {
+  @include t.playing-bars(10px);
+
+  margin-left: auto;
+}
+
+.tabBars {
+  @include t.playing-bars(8px);
+
+  position: absolute;
+  top: -2px;
+  right: -8px;
+}
+
+.tab {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 60px;
+  padding: 8px 6px 10px;
+  color: t.$tertiary;
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color t.$fast;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &._on {
+    color: t.$ink;
+  }
+
+  &._on .tabIcon {
+    color: t.$accent;
+  }
+}
+
+// ─── Плашка сбоя ───────────────────────────────────────────────────────────────
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  padding: 10px 8px 10px 12px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+  box-shadow:
+    inset 0 0 0 1px t.$danger-bg,
+    0 6px 14px rgb(0 0 0 / 40%);
+
+  @include t.mobile {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    max-width: none;
+  }
+}
+
+.toastText {
+  flex: 1;
+  color: t.$ink;
+
+  @include t.body-s;
+}
+
+.toastClose {
+  @include t.icon-button;
+
+  font-size: 16px;
+}

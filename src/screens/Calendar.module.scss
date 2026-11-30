@@ -1,0 +1,113 @@
+@use "ui/theme" as t;
+
+.bar {
+  position: sticky;
+  top: 76px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+  padding: 12px 0;
+  background: t.$bg;
+  box-shadow: inset 0 -1px 0 t.$line-thin;
+
+  @include t.mobile {
+    top: 116px;
+  }
+}
+
+.period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step {
+  @include t.icon-button;
+
+  width: 32px;
+  height: 32px;
+  background: t.$surface-1;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+  font-size: 17px;
+}
+
+.label {
+  min-width: 168px;
+  color: t.$ink;
+  text-align: center;
+
+  @include t.h3;
+
+  @include t.mobile {
+    min-width: 0;
+
+    @include t.body-lg;
+  }
+}
+
+.today {
+  @include t.button-ghost;
+
+  font-size: 12px;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+}
+
+.modes {
+  @include t.segmented;
+
+  margin-left: auto;
+  flex: none;
+}
+
+.mode {
+  @include t.segment;
+
+  flex: none;
+  padding: 6px 12px;
+
+  @include t.mobile {
+    flex: 1;
+  }
+}
+
+@include t.mobile {
+  .period {
+    flex: 1;
+  }
+
+  .label {
+    flex: 1;
+  }
+
+  .modes {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+.broken {
+  margin-bottom: 16px;
+}
+
+.filters {
+  @include t.hscroll;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.filter {
+  @include t.filter-chip;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}

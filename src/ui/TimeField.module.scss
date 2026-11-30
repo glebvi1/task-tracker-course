@@ -1,0 +1,110 @@
+@use "ui/theme" as t;
+
+.root {
+  position: relative;
+  min-width: 0;
+}
+
+.trigger {
+  @include t.field-trigger;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  font-size: 15px;
+  color: t.$tertiary;
+}
+
+.value {
+  @include t.field-value;
+}
+
+.blank {
+  @include t.field-value;
+
+  font-family: t.$sans;
+  font-size: 13px;
+  color: t.$tertiary;
+}
+
+// ─── Список времени ────────────────────────────────────────────────────────────
+
+// Время всегда стоит справа от даты и часто прижато к краю панели, поэтому список
+// разворачивается влево от поля, а не вправо: иначе он вылезал бы за границу панели.
+.sheet {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 168px;
+  max-width: calc(100vw - 28px);
+  padding: 8px;
+
+  @include t.popover;
+}
+
+.input {
+  @include t.field;
+
+  padding: 6px 8px;
+  font-family: t.$mono;
+  font-size: 13px;
+
+  // Правило идёт после `font-size`, иначе тот перебил бы мобильные 16px из миксина `field`,
+  // и фокус в поле времени раздувал бы вьюпорт на iOS.
+  @include t.mobile {
+    font-size: 16px;
+  }
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 208px;
+  margin-top: 6px;
+  overflow-y: auto;
+
+  @include t.scroll;
+}
+
+.slot {
+  flex: none;
+  padding: 5px 8px;
+  border: none;
+  border-radius: t.$r-xs;
+  background: transparent;
+  color: t.$muted;
+  font-family: t.$mono;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background t.$fast,
+    color t.$fast;
+
+  &:hover {
+    background: t.$accent-surface;
+    color: t.$ink;
+  }
+
+  &._on {
+    background: t.$accent-overlay;
+    color: t.$accent;
+    font-weight: 600;
+  }
+}
+
+.foot {
+  display: flex;
+  margin-top: 6px;
+}
+
+.action {
+  @include t.button-ghost;
+
+  flex: 1;
+  font-size: 12px;
+}

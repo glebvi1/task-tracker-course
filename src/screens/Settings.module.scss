@@ -1,0 +1,684 @@
+@use "ui/theme" as t;
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  max-height: 100vh;
+  max-height: 100svh;
+}
+
+.backdrop {
+  @include t.backdrop;
+
+  opacity: 0;
+  backdrop-filter: blur(7px);
+  transition: opacity t.$slow;
+
+  &._on {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  @include t.dialog;
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  width: min(850px, calc(100% - 50px));
+  height: min(680px, calc(100% - 50px));
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid t.$line;
+  border-radius: 16px;
+  background: t.$surface-1;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity t.$slow,
+    transform t.$slow;
+
+  &._on {
+    opacity: 1;
+    transform: none;
+  }
+
+  @include t.mobile {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 25px 14px;
+  background: t.$bg;
+  box-shadow: inset -1px 0 0 t.$line;
+
+  @include t.mobile {
+    flex-direction: row;
+    gap: 4px;
+    padding: 10px 14px;
+    box-shadow: inset 0 -1px 0 t.$line;
+  }
+}
+
+.navTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 10px 27px;
+  font-size: 13px;
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    color: t.$accent;
+  }
+
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: t.$muted;
+  font-family: t.$sans;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+
+  @include t.focus-edge;
+
+  &:hover {
+    background: t.$accent-surface;
+    color: t.$ink;
+  }
+
+  &._on {
+    background: t.$control;
+    color: t.$ink;
+  }
+
+  @include t.mobile {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 6px;
+  }
+}
+
+.navIcon {
+  display: flex;
+  flex: none;
+  font-size: 17px;
+}
+
+.navLink._on .navIcon {
+  color: t.$accent;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 25px 28px 20px;
+  border-bottom: 1px solid t.$line-thin;
+
+  @include t.mobile {
+    padding: 18px 20px 15px;
+  }
+}
+
+.headCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: t.$muted;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.headTitle {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.close {
+  @include t.icon-button;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 25px 28px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @include t.scroll;
+
+  @include t.mobile {
+    padding: 20px;
+  }
+}
+
+.lead {
+  margin: 0 0 20px;
+  color: t.$muted;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.blank {
+  margin: 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.planRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (width <= 400px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.planCard {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  min-height: 210px;
+  padding: 19px;
+  border: 1px solid t.$line;
+  border-radius: 12px;
+  background: t.$surface-2;
+  color: t.$ink;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  @include t.focus-edge;
+
+  &:hover {
+    border-color: t.$accent-stroke;
+    background: t.$control;
+  }
+
+  strong {
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  small {
+    margin-top: auto;
+    color: t.$muted;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  @include t.mobile {
+    padding: 14px;
+  }
+}
+
+.planMark {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin-bottom: 19px;
+  border-radius: 10px;
+  background: t.$control;
+  color: t.$accent;
+  font-size: 18px;
+}
+
+.planDate {
+  margin: 7px 0 18px;
+  color: t.$muted;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.planNote {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid t.$line-thin;
+  border-radius: 11px;
+  color: t.$muted;
+  font-size: 12px;
+  line-height: 2;
+
+  > span {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  ol {
+    margin: 13px 0 0;
+    padding-left: 17px;
+  }
+}
+
+.planLive {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: t.$surface-2;
+
+  @include t.edge(t.$accent-stroke);
+}
+
+.planIcon {
+  display: flex;
+  flex: none;
+  font-size: 18px;
+  color: t.$accent;
+}
+
+.planText {
+  flex: 1;
+  min-width: 150px;
+  color: t.$ink;
+
+  @include t.body;
+}
+
+.area {
+  @include t.textarea;
+
+  min-height: 150px;
+  border-radius: 10px;
+  background: t.$bg;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  margin-bottom: 24px;
+}
+
+.chars {
+  flex: 1;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.saved {
+  color: t.$ok;
+  opacity: 0;
+  transition: opacity t.$slow;
+
+  @include t.caption;
+
+  &._on {
+    opacity: 1;
+  }
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 53px;
+  padding: 9px 11px;
+  border: 1px solid t.$line-thin;
+  border-radius: 9px;
+  background: t.$surface-2;
+}
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  color: t.$ink;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body-s;
+}
+
+.file._off .fileName {
+  color: t.$tertiary;
+}
+
+.fileSize {
+  flex: none;
+  color: t.$tertiary;
+  font-size: 11px;
+}
+
+.fileDrop {
+  @include t.icon-button;
+
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.picker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .backdrop {
+    transition-duration: 0.01ms;
+  }
+}
+
+// ─── Промпты ───────────────────────────────────────────────────────────────────
+
+.scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+// Раскрыт всегда ровно один сценарий: шесть развёрнутых промптов — километр текста,
+// в котором теряется и тот, ради которого сюда пришли.
+.scenario {
+  border-radius: t.$r;
+  transition: background t.$fast;
+
+  &._open {
+    padding-bottom: 12px;
+    background: t.$surface-2;
+  }
+}
+
+.scenarioHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: t.$r;
+  background: transparent;
+  font-family: t.$sans;
+  text-align: left;
+  cursor: pointer;
+  transition: background t.$fast;
+
+  @include t.focus-edge;
+
+  &:hover {
+    background: t.$accent-surface;
+  }
+}
+
+.caret {
+  display: flex;
+  flex: none;
+  color: t.$tertiary;
+  font-size: 16px;
+  transform: rotate(-90deg);
+  transition: transform t.$slow;
+}
+
+.scenario._open .caret {
+  transform: rotate(0deg);
+}
+
+.scenarioName {
+  flex: 1;
+  min-width: 0;
+  color: t.$ink;
+  font-weight: 500;
+
+  @include t.body;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.scenarioBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  // Содержимое встаёт под название, а не под шеврон — тем же приёмом, что контекст проекта.
+  padding: 4px 12px 0 34px;
+
+  @include t.mobile {
+    padding-left: 22px;
+  }
+}
+
+.when {
+  margin: 0;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.entry,
+.aside {
+  margin: 0;
+}
+
+.entry {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.aside {
+  color: t.$tertiary;
+  white-space: pre-line;
+
+  @include t.caption;
+}
+
+// Таблица контекста. Линий между строками нет — только зазор: то же правило, что в списках.
+.table {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr;
+  gap: 2px 12px;
+
+  @include t.mobile {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.tableHead {
+  padding-bottom: 2px;
+
+  @include t.section-title;
+
+  @include t.mobile {
+    display: none;
+  }
+}
+
+.cellBlock {
+  color: t.$ink;
+
+  @include t.body-s;
+
+  @include t.mobile {
+    margin-top: 8px;
+  }
+}
+
+.cellFrom {
+  color: t.$tertiary;
+
+  @include t.numeric;
+
+  @include t.mobile {
+    padding-left: 12px;
+  }
+}
+
+// Текст промпта — ещё одна ступень вниз по фону, а не «подсвеченный код»: подсветки
+// синтаксиса здесь нет, потому что цвет в системе несёт смысл, а тут смысла в нём нет.
+.block {
+  border-radius: t.$r-xs;
+  background: t.$bg;
+
+  @include t.edge(t.$line-thin);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 4px;
+}
+
+// Что это за инструкция и куда она идёт. Стоит под заголовком, а не в подсказке поля:
+// решение «править или не трогать» принимают до того, как ткнут в текст.
+.blockAbout {
+  margin: 0;
+  padding: 0 10px 6px;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+// Поле правки промпта. Моноширинное и той же плотности, что и показ рядом: человек правит
+// ровно тот текст, который потом увидит в примере запроса.
+.editor {
+  @include t.textarea;
+
+  min-height: 320px;
+  border-radius: t.$r-xs;
+  font-family: t.$mono;
+  font-size: 12px;
+  line-height: 18px;
+  resize: vertical;
+
+  // Промпт правят с телефона редко, но зум от фокуса ломает всё модальное окно целиком.
+  @include t.mobile {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.blockFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px 10px;
+}
+
+// Плашка стора сюда не дотягивается — справочник живёт мимо снапшота, поэтому отказ
+// называет себя прямо у поля.
+.failure {
+  flex: 1;
+  min-width: 0;
+  color: t.$danger;
+
+  @include t.body-s;
+}
+
+.blockTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.section-title;
+}
+
+.pre {
+  margin: 0;
+  padding: 0 10px 10px;
+  color: t.$muted;
+  font-family: t.$mono;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  // Двенадцать строк — ровно столько, чтобы стало понятно, тот ли это промпт. Обрез
+  // честный, по границе строки: маска-градиент в этой системе запрещена.
+  max-height: 216px;
+  overflow: hidden;
+
+  &._all {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.more {
+  margin: 0 6px 6px;
+  font-size: 12px;
+}
+
+.appendixTitle {
+  margin: 24px 0 6px;
+
+  @include t.section-title;
+}

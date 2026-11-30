@@ -1,0 +1,249 @@
+@use "ui/theme" as t;
+
+.root,
+.blank {
+  display: flex;
+  flex-direction: column;
+}
+
+// Панель режима своего нижнего поля не держит — её отделяет от содержимого само содержимое, как
+// «Продолжить» (16px, на телефоне 12px). Без этого пустое состояние липло к полю поиска.
+.blank {
+  margin-top: 16px;
+
+  @include t.mobile {
+    margin-top: 12px;
+  }
+}
+
+// Пустое состояние на месте списка стоит на том же расстоянии от фильтров, что и сам список.
+.empty {
+  margin-top: 12px;
+
+  @include t.mobile {
+    margin-top: 8px;
+  }
+}
+
+// ─── Продолжить ────────────────────────────────────────────────────────────────
+
+.continue {
+  @include t.panel;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 56px;
+  grid-template-areas:
+    "cover main play"
+    "cover progress play";
+  align-items: center;
+  column-gap: 25px;
+  margin-top: 20px;
+  padding: 24px 28px;
+  border: 1px solid t.$accent-stroke;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 10% 0, t.$accent-surface, transparent 45%),
+    t.$surface-1;
+  transition: box-shadow t.$fast;
+
+  &:hover {
+    @include t.edge(t.$line);
+  }
+
+  @include t.mobile {
+    grid-template-columns: 56px minmax(0, 1fr) 52px;
+    grid-template-areas:
+      "cover main play"
+      "progress progress progress";
+    gap: 10px 12px;
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
+
+.continueCover {
+  @include t.cover(110px);
+
+  grid-area: cover;
+
+  @include t.mobile {
+    @include t.cover(56px);
+  }
+}
+
+.continueMain {
+  grid-area: main;
+  min-width: 0;
+}
+
+.continueHead {
+  margin-bottom: 9px;
+
+  @include t.section-title;
+
+  color: t.$accent;
+}
+
+.continueTitle {
+  display: block;
+  max-height: 48px;
+  overflow: hidden;
+  color: t.$ink;
+  font-weight: 600;
+  text-decoration: none;
+
+  // Выпуск без метаданных называется своей ссылкой — без пробелов она не переносилась и
+  // обрезалась по правому краю.
+  overflow-wrap: anywhere;
+
+  @include t.body-lg;
+
+  // Вся карточка ведёт в плеер.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  @include t.mobile {
+    max-height: 40px;
+
+    @include t.body;
+  }
+}
+
+.continueAuthor {
+  overflow: hidden;
+  color: t.$muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body-s;
+}
+
+.continueProgress {
+  grid-area: progress;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+
+  @include t.mobile {
+    margin-top: 0;
+  }
+}
+
+.continueMeter {
+  @include t.meter(3px);
+
+  flex: 1;
+  max-width: 240px;
+}
+
+.continueFill {
+  @include t.meter-fill(t.$accent);
+}
+
+.continueTime {
+  color: t.$muted;
+  white-space: nowrap;
+
+  @include t.numeric;
+}
+
+.continuePlay {
+  @include t.play-button(56px);
+
+  position: relative;
+  z-index: 1;
+  grid-area: play;
+
+  @include t.mobile {
+    @include t.play-button(52px);
+  }
+}
+
+// ─── Фильтры и список ──────────────────────────────────────────────────────────
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+
+  @include t.mobile {
+    @include t.hscroll;
+
+    flex-wrap: nowrap;
+    margin-top: 16px;
+  }
+}
+
+.filter {
+  @include t.filter-chip;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  @include t.mobile {
+    margin-top: 8px;
+  }
+}
+
+// ─── Хранилище ─────────────────────────────────────────────────────────────────
+
+.storage {
+  margin-top: 32px;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.storageLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  ._warn {
+    color: t.$warn;
+  }
+}
+
+// Под пальцем кнопка меню растягивается до 40px отрицательными полями и заливкой открытого
+// состояния наезжала на «МБ» — отодвигаем её на размер этого прироста.
+.storageMenu {
+  @media (hover: none) {
+    margin-left: 6px;
+  }
+}
+
+.storageWarn {
+  margin-top: 4px;
+  color: t.$warn;
+  font-family: t.$sans;
+
+  @include t.caption;
+}
+
+.storageNote {
+  margin-top: 4px;
+  font-family: t.$sans;
+
+  @include t.caption;
+}

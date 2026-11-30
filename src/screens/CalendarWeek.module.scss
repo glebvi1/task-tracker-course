@@ -1,0 +1,104 @@
+@use "ui/theme" as t;
+
+.weekdays,
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekdays {
+  margin-bottom: 4px;
+}
+
+.weekday {
+  padding-left: 2px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+// ─── Итог недели ───────────────────────────────────────────────────────────────
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+
+  @include t.mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+
+  @include t.panel;
+}
+
+.columnHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+
+  @include t.section-title;
+}
+
+.columnCount {
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Цвет здесь несёт смысл, а не украшает: точка слева повторяет метку дня, и колонки
+// читаются тем же языком, что и сетка.
+.item {
+  position: relative;
+  padding-left: 12px;
+  color: t.$muted;
+
+  @include t.body-s;
+
+  &::before {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    content: "";
+  }
+
+  &._done::before {
+    background: t.$ok;
+  }
+
+  &._open::before {
+    box-shadow: inset 0 0 0 1.5px t.$muted;
+  }
+
+  &._killed::before {
+    box-shadow: inset 0 0 0 1.5px t.$tertiary;
+  }
+}
+
+.blank {
+  color: t.$tertiary;
+
+  @include t.body-s;
+}

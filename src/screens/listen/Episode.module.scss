@@ -1,0 +1,373 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.crumb {
+  align-self: flex-start;
+  min-height: 32px;
+  margin-bottom: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: t.$tertiary;
+  font-family: t.$sans;
+  cursor: pointer;
+
+  @include t.body-s;
+
+  &:hover {
+    color: t.$accent;
+  }
+
+  @include t.mobile {
+    margin-bottom: 0;
+  }
+}
+
+// ─── Сцена ─────────────────────────────────────────────────────────────────────
+
+.stage {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  padding: 28px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  @include t.mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 20px 16px;
+
+    // Шапка 52, вкладки 62, верхнее поле колонки 16: управление прижато к низу видимой части.
+    // `vh` — для браузеров без `dvh` (Chromium до 108).
+    min-height: calc(100vh - 130px - 32px);
+    min-height: calc(100dvh - 130px - 32px);
+  }
+}
+
+.coverSlot {
+  @include t.mobile {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    min-height: 120px;
+    max-height: 320px;
+    margin: 8px 0 16px;
+    container-type: size;
+  }
+}
+
+.cover {
+  @include t.cover(240px, 64px);
+
+  @include t.mobile {
+    @include t.cover(320px, 64px);
+
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  max-height: 56px;
+  margin: 0;
+  overflow: hidden;
+  color: t.$ink;
+
+  // Название-ссылка без пробелов иначе резалось одной строкой у кнопки меню.
+  overflow-wrap: anywhere;
+
+  @include t.h2;
+
+  @include t.mobile {
+    max-height: 48px;
+
+    @include t.h3;
+  }
+}
+
+.menu {
+  margin-top: 2px;
+
+  @include t.mobile {
+    margin: -8px -8px 0 0;
+  }
+}
+
+.author {
+  margin-top: 4px;
+  overflow: hidden;
+  color: t.$muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body;
+
+  @include t.mobile {
+    margin-top: 2px;
+
+    @include t.body-s;
+  }
+}
+
+.bannerSlot {
+  margin-top: 12px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 8px;
+}
+
+// ─── Управление ────────────────────────────────────────────────────────────────
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+
+  @include t.mobile {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-top: 12px;
+  }
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  @include t.mobile {
+    justify-content: center;
+    gap: 28px;
+  }
+}
+
+.play {
+  @include t.play-button(56px);
+
+  @include t.mobile {
+    @include t.play-button(72px);
+  }
+}
+
+.skip {
+  @include t.skip-button(48px);
+
+  @include t.mobile {
+    @include t.skip-button(56px);
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+
+  @include t.mobile {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-left: 0;
+
+    > * {
+      min-height: 44px;
+    }
+  }
+}
+
+.tool {
+  @include t.button-ghost;
+
+  svg {
+    font-size: 16px;
+  }
+
+  &._set {
+    color: t.$ink;
+  }
+
+  &._warn {
+    color: t.$warn;
+  }
+
+  &._quiet {
+    color: t.$tertiary;
+  }
+}
+
+.numeric {
+  @include t.numeric;
+
+  font-size: 13px;
+}
+
+.takeaway {
+  @include t.mobile {
+    width: 100%;
+  }
+}
+
+.speedWrap {
+  position: relative;
+  display: inline-flex;
+
+  @include t.mobile {
+    > .tool {
+      width: 100%;
+    }
+  }
+}
+
+.speeds {
+  @include t.popover;
+  @include t.segmented;
+
+  position: absolute;
+  top: calc(100% + 4px);
+
+  // По правому краю кнопки: кнопка скорости стоит справа в ряду, и ряд из семи сегментов,
+  // открытый от её левого края, вылезал за колонку.
+  right: 0;
+  z-index: 50;
+  padding: 4px;
+
+  @include t.mobile {
+    inset: auto auto calc(100% + 4px) 0;
+    flex-wrap: wrap;
+    width: calc(100vw - 28px);
+  }
+}
+
+.speed {
+  @include t.segment;
+
+  flex: none;
+  min-width: 44px;
+
+  // 40px по дизайну: `padding: 8px 6px` при строке 18px давал только 34 — мимо под пальцем.
+  min-height: 40px;
+  padding: 8px 6px;
+
+  @include t.mobile {
+    flex: 1;
+  }
+}
+
+// ─── Статус, удалённый выпуск, выводы ─────────────────────────────────────────
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+
+  .tools {
+    margin-left: 0;
+    align-self: stretch;
+
+    @include t.mobile {
+      display: flex;
+    }
+  }
+}
+
+.statusMeter {
+  @include t.meter(4px);
+
+  width: 100%;
+  max-width: 320px;
+}
+
+.statusFill {
+  @include t.meter-fill(t.$accent);
+}
+
+.statusNote,
+.statusError {
+  color: t.$muted;
+
+  @include t.caption;
+}
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.removed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.removedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.takeaways {
+  margin-top: 36px;
+
+  @include t.mobile {
+    margin-top: 24px;
+  }
+}
+
+// ─── Плашки ────────────────────────────────────────────────────────────────────
+
+// Внизу файла: селектор иконки плашки специфичнее иконки кнопки `.tool svg`.
+.banner {
+  @include t.banner;
+
+  svg {
+    flex: none;
+    font-size: 16px;
+    color: t.$muted;
+  }
+
+  &._warn {
+    @include t.banner(t.$warn, t.$warn-bg);
+
+    svg {
+      color: t.$warn;
+    }
+  }
+}
+
+.bannerText {
+  flex: 1;
+}
+
+.bannerAction {
+  @include t.button-ghost;
+
+  color: t.$accent;
+}

@@ -1,0 +1,301 @@
+@use "ui/theme" as t;
+
+.board {
+  overflow-x: auto;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+
+  @include t.scroll;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  min-width: 896px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 380px;
+  padding: 0 8px 12px;
+  border-right: 1px solid t.$line-thin;
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  &._today {
+    background: t.$accent-surface;
+  }
+}
+
+.dayHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  border-bottom: 1px solid t.$line-thin;
+  background: transparent;
+  color: t.$ink;
+  font-family: t.$sans;
+  cursor: pointer;
+
+  span {
+    color: t.$muted;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  ._today & strong {
+    background: t.$accent;
+    color: t.$accent-on;
+  }
+}
+
+.tasks {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  padding-bottom: 10px;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 92px;
+  padding: 10px;
+  border: 1px solid t.$line;
+  border-left: 3px solid t.$accent-stroke;
+  border-radius: 10px;
+  background: t.$surface-2;
+  color: t.$ink;
+  font-family: t.$sans;
+  text-align: left;
+  transition: border-color t.$fast;
+
+  &:hover {
+    border-color: t.$accent-stroke;
+  }
+
+  &._closed {
+    opacity: 0.6;
+  }
+
+  &._done {
+    border-color: t.$ok;
+    background: t.$ok-bg;
+    opacity: 1;
+  }
+}
+
+.taskHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.taskDone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid t.$line;
+  border-radius: 6px;
+  background: transparent;
+  color: t.$ok;
+  cursor: pointer;
+
+  @include t.focus-edge;
+
+  &[aria-pressed="true"] {
+    border-color: t.$ok;
+    background: t.$ok-bg;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: t.$ok;
+  }
+
+  svg {
+    font-size: 16px;
+  }
+}
+
+.taskOpen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: t.$sans;
+  text-align: left;
+  cursor: pointer;
+
+  @include t.focus-edge;
+}
+
+.taskTitle {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+
+  ._closed & {
+    text-decoration: line-through;
+  }
+
+  ._done & {
+    color: t.$ok;
+  }
+}
+
+.taskTime {
+  color: t.$accent;
+
+  @include t.numeric;
+}
+
+.taskProject {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  color: t.$muted;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(128px, 1fr));
+  min-width: 896px;
+  border-bottom: 1px solid t.$line-thin;
+
+  span {
+    padding: 14px;
+    color: t.$muted;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+}
+
+.add {
+  @include t.button-ghost;
+
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px;
+  font-size: 11px;
+
+  svg {
+    font-size: 14px;
+  }
+}
+
+._month {
+  .day {
+    min-height: 154px;
+    border-bottom: 1px solid t.$line-thin;
+  }
+
+  .dayHead {
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: none;
+  }
+
+  .tasks {
+    gap: 5px;
+    padding-top: 0;
+  }
+
+  .task {
+    gap: 4px;
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .taskTitle {
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .taskProject {
+    font-size: 9px;
+  }
+}
+
+._outside {
+  background: t.$bg;
+  opacity: 0.65;
+}
+
+._drop {
+  background: t.$accent-surface;
+
+  @include t.edge(t.$accent);
+}
+
+.formTitle {
+  margin: 0;
+
+  @include t.h3;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  input {
+    @include t.field;
+  }
+
+  select {
+    @include t.select;
+  }
+}

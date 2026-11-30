@@ -1,0 +1,35 @@
+@use "ui/theme" as t;
+
+// Разделитель — пробел, а не «·»: точка между «12» и «+3» читается как арифметика, а знак
+// плюса и минуса сам себе разделитель.
+.root {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+}
+
+.total {
+  color: t.$muted;
+
+  @include t.numeric;
+}
+
+// Цвет здесь несёт смысл: прибавление и изъятие — состояния изменения, а не украшение.
+.add {
+  color: t.$ok;
+
+  @include t.numeric;
+}
+
+.drop {
+  color: t.$danger;
+
+  @include t.numeric;
+}
+
+.quiet {
+  color: t.$tertiary;
+
+  @include t.caption;
+}

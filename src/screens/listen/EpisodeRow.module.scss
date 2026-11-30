@@ -1,0 +1,222 @@
+@use "ui/theme" as t;
+
+.root {
+  @include t.row;
+
+  position: relative;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid t.$line-thin;
+  border-radius: 0;
+  -webkit-touch-callout: none;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @include t.mobile {
+    gap: 12px;
+    padding: 14px;
+    user-select: none;
+  }
+}
+
+.cover {
+  @include t.cover(56px);
+
+  @include t.mobile {
+    @include t.cover(48px);
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: block;
+  max-height: 40px;
+  overflow: hidden;
+  color: t.$ink;
+  font-weight: 500;
+  text-decoration: none;
+
+  // Пока метаданных нет, название — ссылка без пробелов: без переноса она уезжала за колонку и
+  // обрезалась вместе с серединой адреса.
+  overflow-wrap: anywhere;
+
+  @include t.body;
+
+  // Растянутая ссылка: вся строка ведёт в плеер.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  .root._listened & {
+    color: t.$muted;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 2px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.bars {
+  @include t.playing-bars(10px);
+}
+
+.author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.length {
+  flex: none;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  margin-left: auto;
+}
+
+.count,
+.device {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: t.$muted;
+
+  @include t.numeric;
+
+  svg {
+    font-size: 14px;
+  }
+
+  &._waiting {
+    color: t.$tertiary;
+  }
+}
+
+.offlineRun {
+  color: t.$muted;
+  white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.meter {
+  @include t.meter(2px);
+
+  width: 96px;
+
+  @include t.mobile {
+    width: 72px;
+  }
+}
+
+.fill {
+  @include t.meter-fill;
+}
+
+.left {
+  white-space: nowrap;
+}
+
+.note {
+  margin-top: 4px;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.errorLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+
+.error {
+  color: t.$muted;
+
+  @include t.caption;
+}
+
+.actionsLine {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 4px;
+  margin-left: -10px;
+}
+
+.inline {
+  @include t.button-ghost;
+
+  font-size: 12px;
+
+  svg {
+    font-size: 14px;
+  }
+
+  // «Повторить» и «Удалить» под пальцем: 30px мышиной кнопки мало для соседних целей.
+  @media (hover: none) {
+    min-height: 36px;
+  }
+}
+
+.menu {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity t.$fast;
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+// Состояния строки — внизу файла: их селекторы специфичнее базовых `.menu`, `.cover`, `.main`.
+
+// Меню проявляется на наведении и фокусе, как шеврон строки задачи; под пальцем видно всегда.
+.root:hover .menu,
+.root:focus-within .menu {
+  opacity: 1;
+}
+
+.root._unavailable {
+  .cover,
+  .main {
+    opacity: 0.45;
+  }
+}

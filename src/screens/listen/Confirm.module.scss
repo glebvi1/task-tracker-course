@@ -1,0 +1,50 @@
+@use "ui/theme" as t;
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.backdrop {
+  @include t.backdrop;
+}
+
+.dialog {
+  @include t.dialog;
+
+  position: relative;
+  width: min(420px, 100%);
+  padding: 20px 20px 16px;
+}
+
+.title {
+  margin: 0;
+  color: t.$ink;
+
+  @include t.h3;
+}
+
+.text {
+  margin: 8px 0 0;
+  color: t.$muted;
+
+  @include t.body;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+
+  @include t.mobile {
+    > * {
+      flex: 1;
+      min-height: 44px;
+    }
+  }
+}

@@ -1,0 +1,68 @@
+@use "ui/theme" as t;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+// Серая вспышка при тапе — чужая обратная связь: она приходит с задержкой и цветом, которого
+// в системе нет. Гасим её, а отклик даёт `:active` в миксинах кнопок.
+html {
+  min-width: 320px;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// `manipulation` снимает двойной тап-зум и трёхсотмиллисекундное ожидание — но только на
+// самих контролах, а не на странице: пинч-зум и увеличение текста остаются человеку.
+button,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  background: t.$bg;
+  color: t.$ink;
+  font-family: t.$sans;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+
+  @include t.body;
+  @include t.scroll;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: t.$accent;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+::selection {
+  background: t.$accent-overlay;
+}
+
+// Кольцо фокуса только для клавиатуры: мышью работать оно не мешает, с клавиатуры — спасает.
+:focus-visible {
+  outline: 1px solid t.$accent-stroke;
+  outline-offset: 1px;
+}

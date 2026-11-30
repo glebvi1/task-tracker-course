@@ -1,0 +1,1740 @@
+@use "ui/theme" as t;
+
+/* stylelint-disable no-descending-specificity --
+   CSS Modules изолирует каждый компонентный класс; одинаковые вложенные `span`, `button` и
+   `summary` в несвязанных блоках не образуют общей каскадной иерархии. */
+
+.root {
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 0 auto;
+  padding-bottom: 64px;
+
+  &._public {
+    padding: 24px 28px 64px;
+  }
+}
+
+.masthead,
+.content,
+.empty {
+  min-width: 0;
+  border-radius: t.$r;
+  background: t.$surface-1;
+
+  @include t.edge(t.$line-thin);
+}
+
+.masthead {
+  padding: 18px 20px 20px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.horizonSwitch {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+
+  button {
+    @include t.button-ghost;
+
+    min-height: 36px;
+    color: t.$muted;
+
+    &._selected {
+      background: t.$accent-overlay;
+      color: t.$accent-on;
+
+      @include t.edge(t.$accent-stroke);
+    }
+  }
+}
+
+.horizonLabel {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.weekPicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: t.$tertiary;
+
+  @include t.label;
+
+  select {
+    @include t.select;
+
+    width: auto;
+    min-width: 190px;
+    min-height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+.provenance {
+  position: relative;
+  margin: 10px 0;
+
+  > summary {
+    min-height: 36px;
+    list-style: none;
+
+    @include t.button-ghost;
+    @include t.edge(t.$line);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] > summary {
+    background: t.$control-hover;
+    color: t.$ink;
+  }
+
+  > dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 14px 14px 8px;
+    border-radius: t.$r t.$r 0 0;
+
+    @include t.edge(t.$line);
+  }
+
+  > ul {
+    margin: 0;
+    padding: 8px 28px;
+    color: t.$muted;
+    list-style: square;
+
+    @include t.body-s;
+    @include t.edge(t.$line);
+  }
+
+  > p {
+    margin: 0;
+    padding: 10px 14px 14px;
+    border-radius: 0 0 t.$r t.$r;
+    color: t.$tertiary;
+
+    @include t.caption;
+    @include t.edge(t.$line);
+  }
+
+  dt {
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+
+  dd {
+    margin: 3px 0 0;
+    color: t.$muted;
+    overflow-wrap: anywhere;
+
+    @include t.body-s;
+  }
+}
+
+.partial {
+  margin: 14px -20px 0;
+  padding: 8px 20px;
+  background: t.$warn-bg;
+  color: t.$warn;
+
+  @include t.body-s;
+}
+
+.actionPlan {
+  margin-top: 24px;
+}
+
+.planIntro {
+  max-width: 72ch;
+
+  > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h1 {
+    margin: 5px 0 0;
+    color: t.$ink;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: t.$muted;
+
+    @include t.body-lg;
+  }
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.planGrid._solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.primaryMove,
+.riskBrief {
+  min-width: 0;
+  border-radius: t.$r;
+}
+
+.primaryMove {
+  padding: 18px;
+  background: t.$accent-surface;
+
+  @include t.edge(t.$accent-stroke);
+
+  .moveMeta > span,
+  .doneWhen > span,
+  .riskBrief > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h2 {
+    max-width: 34ch;
+    margin: 7px 0 0;
+    font-size: 21px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+
+  > p {
+    max-width: 66ch;
+    margin: 7px 0 0;
+    color: t.$muted;
+
+    @include t.body;
+  }
+}
+
+.moveMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.certaintyTag {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: t.$control;
+  color: t.$tertiary;
+  font-weight: 500;
+
+  @include t.caption;
+
+  &._fact {
+    color: t.$ok;
+  }
+
+  &._hypothesis,
+  &._unknown {
+    color: t.$warn;
+  }
+}
+
+.mobileRisk {
+  display: none;
+}
+
+.doneWhen {
+  display: flex;
+  gap: 8px 12px;
+  align-items: baseline;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid t.$accent-stroke;
+
+  strong {
+    font-weight: 600;
+
+    @include t.body;
+  }
+}
+
+.planAside {
+  min-width: 0;
+}
+
+.riskBrief {
+  height: 100%;
+  padding: 16px;
+  background: t.$surface-2;
+  box-shadow: inset 0 2px 0 t.$warn;
+
+  > span {
+    color: t.$tertiary;
+
+    @include t.section-title;
+  }
+
+  .moveMeta > span {
+    color: t.$tertiary;
+
+    @include t.section-title;
+  }
+
+  > strong {
+    display: block;
+    margin-top: 8px;
+    font-weight: 600;
+
+    @include t.body;
+  }
+
+  > p {
+    margin: 12px 0 0;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+}
+
+.moveGoals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+
+  button {
+    min-height: 28px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: t.$accent-overlay;
+    color: t.$accent-on;
+    cursor: pointer;
+
+    @include t.caption;
+  }
+}
+
+.secondaryMoves {
+  margin: 10px 0 0;
+  padding: 0;
+  border-radius: t.$r;
+  background: t.$surface-2;
+  list-style: none;
+
+  @include t.edge(t.$line);
+
+  li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 13px 15px;
+    border-top: 1px solid t.$line;
+  }
+
+  li:first-child {
+    border-top: none;
+  }
+
+  li > span {
+    color: t.$accent;
+
+    @include t.numeric;
+  }
+
+  strong {
+    display: block;
+
+    @include t.body;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  details {
+    margin-top: 5px;
+    color: t.$muted;
+
+    @include t.caption;
+  }
+
+  .certaintyTag {
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  summary {
+    color: t.$accent;
+    cursor: pointer;
+  }
+
+  .moveGoals {
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+}
+
+.stopDoing {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 0.7fr) minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: baseline;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+
+  span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  strong {
+    @include t.body-s;
+  }
+
+  p {
+    margin: 0;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  .certaintyTag {
+    justify-self: end;
+  }
+}
+
+.goalPulse {
+  margin-top: 14px;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: t.$muted;
+    cursor: pointer;
+    list-style: none;
+
+    @include t.body-s;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  > summary::before {
+    color: t.$accent;
+    content: "＋";
+  }
+
+  &[open] > summary::before {
+    content: "−";
+  }
+
+  summary small {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: t.$control;
+    color: t.$tertiary;
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  > div > button {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 7px;
+    min-height: 54px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: t.$r-xs;
+    background: t.$surface-2;
+    color: t.$ink;
+    text-align: left;
+    cursor: pointer;
+
+    @include t.edge(t.$line);
+  }
+
+  button > span {
+    color: t.$accent;
+  }
+
+  button strong,
+  button small {
+    display: block;
+  }
+
+  button strong {
+    @include t.body-s;
+  }
+
+  button small {
+    margin-top: 3px;
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+}
+
+.fullToggleRow {
+  margin: 10px 0 0;
+}
+
+.fullToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: t.$r;
+  background: t.$surface-1;
+  color: t.$muted;
+  text-align: left;
+  cursor: pointer;
+
+  @include t.edge(t.$line-thin);
+  @include t.body-s;
+
+  span {
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+}
+
+.fullReport {
+  min-width: 0;
+}
+
+.reportNav,
+.goalNav {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+
+  @include t.scroll;
+
+  button {
+    flex: none;
+    border: none;
+    background: transparent;
+    color: t.$muted;
+    cursor: pointer;
+    transition:
+      background t.$fast,
+      color t.$fast,
+      box-shadow t.$fast;
+
+    &:hover {
+      background: t.$accent-surface;
+      color: t.$ink;
+    }
+
+    &._selected {
+      background: t.$accent-overlay;
+      color: t.$accent-on;
+
+      @include t.edge(t.$accent-stroke);
+    }
+  }
+}
+
+.reportNav {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  margin: 12px 0;
+  padding: 8px;
+  border-radius: t.$r;
+  background: t.$bg;
+
+  @include t.edge(t.$line-thin);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: t.$r-xs;
+    font-weight: 600;
+
+    @include t.body-s;
+  }
+
+  small {
+    color: t.$tertiary;
+  }
+}
+
+.projectDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: t.$accent;
+}
+
+.content {
+  padding: 28px 24px 32px;
+}
+
+.sectionHead {
+  margin-bottom: 22px;
+
+  span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h1 {
+    max-width: 28ch;
+    margin: 6px 0 0;
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+  }
+}
+
+.insightSection,
+.insightPanel {
+  min-width: 0;
+  padding: 18px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge(t.$line);
+
+  > h2 {
+    margin: 0 0 12px;
+
+    @include t.h2;
+  }
+}
+
+.insightSection {
+  margin-top: 16px;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.insightList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.insight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  padding: 12px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+
+  > div > span,
+  details summary {
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+
+  h3 {
+    margin: 4px 0 0;
+
+    @include t.h3;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: t.$muted;
+    overflow-wrap: anywhere;
+
+    @include t.body;
+  }
+
+  details {
+    grid-column: 1 / -1;
+  }
+
+  details summary {
+    cursor: pointer;
+  }
+
+  > button {
+    align-self: start;
+
+    @include t.button-ghost;
+  }
+}
+
+.noRows {
+  margin: 6px 0;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.changeFocus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+
+  > div {
+    padding: 16px;
+    border-radius: t.$r;
+    background: t.$surface-2;
+
+    @include t.edge(t.$line);
+  }
+
+  span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  p {
+    margin: 7px 0 0;
+    color: t.$ink;
+    overflow-wrap: anywhere;
+
+    @include t.body-lg;
+  }
+}
+
+.projectHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+
+  > div:first-child {
+    min-width: 0;
+  }
+
+  > div > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h1 {
+    margin: 5px 0 0;
+    font-size: 30px;
+    line-height: 38px;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    max-width: 70ch;
+    margin: 8px 0 0;
+    color: t.$muted;
+    overflow-wrap: anywhere;
+
+    @include t.body-lg;
+  }
+}
+
+.trajectory,
+.stateValue {
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: t.$r-xs;
+  background: t.$surface-2;
+
+  @include t.edge(t.$line);
+
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  strong {
+    margin-top: 4px;
+    color: t.$ink;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+
+    @include t.body-s;
+  }
+}
+
+.trajectory {
+  flex: none;
+  width: 170px;
+  box-shadow: inset 0 2px 0 t.$line;
+
+  &._onTrack {
+    box-shadow: inset 0 2px 0 t.$ok;
+  }
+
+  &._atRisk {
+    box-shadow: inset 0 2px 0 t.$warn;
+  }
+
+  &._offTrack {
+    box-shadow: inset 0 2px 0 t.$danger;
+  }
+}
+
+.projectSynthesis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.summary {
+  min-width: 0;
+  padding: 12px;
+  border-radius: t.$r-xs;
+  background: t.$surface-2;
+
+  > span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  > p {
+    margin: 5px 0 0;
+    color: t.$muted;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    @include t.body;
+  }
+}
+
+.goalNav {
+  margin-top: 20px;
+  padding-bottom: 4px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 320px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: t.$r-xs;
+    text-align: left;
+
+    @include t.body-s;
+  }
+}
+
+.goalDetail {
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid t.$line-thin;
+}
+
+.goalHead {
+  > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h2 {
+    max-width: 32ch;
+    margin: 6px 0 0;
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+}
+
+.criterion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 72ch;
+  margin: 12px 0 0;
+  padding-left: 12px;
+  color: t.$muted;
+  box-shadow: inset 2px 0 0 t.$accent-stroke;
+  overflow-wrap: anywhere;
+
+  @include t.body;
+
+  strong {
+    color: t.$tertiary;
+    font-weight: 500;
+
+    @include t.label;
+  }
+}
+
+.goalState {
+  display: grid;
+  grid-template-columns: 1.05fr 1.4fr repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 20px;
+
+  .trajectory {
+    width: auto;
+  }
+}
+
+.progress,
+.actionList,
+.dynamics,
+.recommendation,
+.priorities,
+.unknowns,
+.relations {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge(t.$line);
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  h3 {
+    margin: 4px 0 0;
+
+    @include t.h3;
+  }
+
+  details {
+    max-width: 420px;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  summary {
+    color: t.$accent;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 6px 0 0;
+  }
+}
+
+.numericProgress,
+.systemProgress,
+.researchProgress,
+.compositeProgress {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.numericProgress {
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+
+  > span {
+    color: t.$accent;
+    font-size: 22px;
+  }
+}
+
+.systemProgress,
+.researchProgress,
+.compositeProgress {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.researchProgress > div,
+.compositeProgress article {
+  min-width: 0;
+  padding: 12px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+
+  > span {
+    color: t.$tertiary;
+
+    @include t.label;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  ul {
+    margin: 7px 0 0;
+    padding-left: 18px;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+
+  strong {
+    display: block;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.milestones {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  overflow-x: auto;
+
+  span {
+    position: relative;
+    flex: 1 0 180px;
+    padding: 11px 12px 11px 22px;
+    border-radius: t.$r-xs;
+    background: t.$control;
+    color: t.$muted;
+
+    @include t.body-s;
+
+    &::before {
+      position: absolute;
+      top: 16px;
+      left: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: t.$line;
+      content: "";
+    }
+
+    &._done::before {
+      background: t.$ok;
+    }
+
+    &._current {
+      color: t.$ink;
+
+      @include t.edge(t.$accent-stroke);
+    }
+
+    &._current::before {
+      background: t.$accent;
+    }
+  }
+}
+
+.actionColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.actionList {
+  > h3 {
+    margin: 0 0 10px;
+
+    @include t.h3;
+  }
+
+  > article {
+    padding: 12px 0;
+    border-top: 1px solid t.$line;
+  }
+
+  > article:first-of-type {
+    border-top: none;
+  }
+
+  article > div > span {
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+
+  h4 {
+    margin: 4px 0 0;
+
+    @include t.h3;
+  }
+
+  article p {
+    margin: 4px 0 0;
+    color: t.$muted;
+    overflow-wrap: anywhere;
+
+    @include t.body-s;
+  }
+
+  details {
+    margin-top: 8px;
+  }
+
+  summary {
+    color: t.$accent;
+    cursor: pointer;
+
+    @include t.caption;
+  }
+}
+
+.dynamics > h3,
+.priorities > h3,
+.unknowns > h3 {
+  margin: 0 0 12px;
+
+  @include t.h3;
+}
+
+.history {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+
+  article {
+    flex: 1 0 220px;
+    padding: 11px;
+    border-radius: t.$r-xs;
+    background: t.$control;
+  }
+
+  span {
+    color: t.$tertiary;
+
+    @include t.caption;
+  }
+
+  strong {
+    display: block;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+
+    @include t.body;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: t.$muted;
+
+    @include t.body-s;
+  }
+}
+
+.analysisGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+
+  .summary {
+    background: t.$control;
+  }
+}
+
+.recommendation {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 18px;
+
+  > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  p {
+    max-width: 72ch;
+    margin: 0 0 11px;
+    color: t.$muted;
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.priorities ol,
+.unknowns ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.priorities ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.priorities li {
+  display: flex;
+  gap: 12px;
+  padding: 13px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+}
+
+.priorities li > span {
+  flex: none;
+  color: t.$accent;
+
+  @include t.numeric;
+}
+
+.priorities h4 {
+  margin: 0;
+
+  @include t.h3;
+}
+
+.priorities li p {
+  margin: 4px 0 0;
+  color: t.$muted;
+
+  @include t.body;
+}
+
+.priorities dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 11px 0 0;
+}
+
+.priorities dt {
+  color: t.$tertiary;
+
+  @include t.label;
+}
+
+.priorities dd {
+  margin: 3px 0 0;
+  color: t.$muted;
+  overflow-wrap: anywhere;
+
+  @include t.body-s;
+}
+
+.unknowns {
+  background: t.$control;
+}
+
+.unknowns ul {
+  display: grid;
+  gap: 5px;
+}
+
+.unknowns li {
+  position: relative;
+  padding-left: 13px;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.unknowns li::before {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: t.$warn;
+  content: "";
+}
+
+.relations > div {
+  display: grid;
+  gap: 8px;
+}
+
+.relation {
+  padding: 14px;
+  border-radius: t.$r-xs;
+  background: t.$control;
+}
+
+.relation > p {
+  margin: 9px 0 0;
+  color: t.$muted;
+
+  @include t.body;
+}
+
+.relation details {
+  margin-top: 8px;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.relation summary {
+  color: t.$accent;
+  cursor: pointer;
+}
+
+.relationArrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.relationArrow span {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.relationArrow strong {
+  overflow-wrap: anywhere;
+
+  @include t.body;
+}
+
+.relationArrow b {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: t.$accent;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.relationActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.relationActions > span {
+  margin-right: auto;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.relationActions button {
+  @include t.button-secondary;
+
+  min-height: 40px;
+}
+
+.inlineError {
+  margin: 8px 0 0;
+  color: t.$danger;
+
+  @include t.body-s;
+}
+
+.empty,
+.emptyGoal {
+  padding: 32px 20px;
+  color: t.$muted;
+  text-align: center;
+}
+
+.empty {
+  > span {
+    color: t.$accent;
+
+    @include t.section-title;
+  }
+
+  h1 {
+    margin: 6px 0 0;
+    color: t.$ink;
+
+    @include t.h1;
+  }
+
+  p {
+    max-width: 58ch;
+    margin: 8px auto 18px;
+  }
+
+  .horizonSwitch {
+    justify-content: center;
+  }
+}
+
+.emptyGoal {
+  margin-top: 12px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge(t.$line);
+}
+
+.skeleton {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton > div {
+  min-height: 170px;
+  padding: 18px;
+  border-radius: t.$r;
+  background: t.$surface-1;
+
+  @include t.edge(t.$line-thin);
+}
+
+@include t.mobile {
+  .root {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .root._public {
+    padding: calc(12px + env(safe-area-inset-top)) 12px
+      calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .masthead,
+  .content {
+    padding: 14px 12px 18px;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .horizonSwitch {
+    order: 1;
+    flex: 1 1 100%;
+    overflow-x: auto;
+  }
+
+  .horizonSwitch button {
+    flex: 1 0 auto;
+    min-height: 44px;
+  }
+
+  .weekPicker {
+    order: 2;
+    flex: 1;
+    margin-left: 0;
+  }
+
+  .weekPicker span {
+    display: none;
+  }
+
+  .weekPicker select {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .provenance {
+    order: 3;
+  }
+
+  .provenance > summary {
+    min-height: 44px;
+  }
+
+  .partial {
+    margin-right: -12px;
+    margin-left: -12px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .actionPlan {
+    margin-top: 20px;
+  }
+
+  .planIntro h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .planIntro p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .planGrid {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+
+  .primaryMove {
+    padding: 15px 13px;
+  }
+
+  .primaryMove h2 {
+    max-width: none;
+    font-size: 20px;
+    line-height: 27px;
+  }
+
+  .doneWhen {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .moveGoals button {
+    min-height: 44px;
+  }
+
+  .planAside {
+    display: none;
+  }
+
+  .mobileRisk {
+    display: block;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: t.$r-xs;
+    background: t.$surface-2;
+    box-shadow: inset 0 2px 0 t.$warn;
+
+    .moveMeta > span {
+      display: block;
+      color: t.$tertiary;
+
+      @include t.label;
+    }
+
+    strong {
+      display: block;
+      margin-top: 5px;
+
+      @include t.body-s;
+    }
+
+    p {
+      margin: 5px 0 0;
+      color: t.$muted;
+
+      @include t.body-s;
+    }
+  }
+
+  .secondaryMoves li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .secondaryMoves .moveGoals {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .stopDoing {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .stopDoing .certaintyTag {
+    justify-self: start;
+  }
+
+  .goalPulse > div {
+    grid-template-columns: 1fr;
+  }
+
+  .fullToggle {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 52px;
+  }
+
+  .reportNav {
+    top: calc(52px + env(safe-area-inset-top));
+    margin: 8px 0;
+    scroll-snap-type: x proximity;
+  }
+
+  ._public .reportNav {
+    top: env(safe-area-inset-top);
+  }
+
+  .reportNav button,
+  .goalNav button {
+    min-height: 44px;
+    scroll-snap-align: start;
+  }
+
+  .sectionHead h1,
+  .projectHead h1,
+  .goalHead h2 {
+    max-width: none;
+    font-size: 24px;
+    line-height: 31px;
+  }
+
+  .overviewGrid,
+  .changeFocus,
+  .projectSynthesis,
+  .actionColumns,
+  .analysisGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .insightSection,
+  .insightPanel,
+  .progress,
+  .actionList,
+  .dynamics,
+  .recommendation,
+  .priorities,
+  .unknowns,
+  .relations {
+    padding: 14px 12px;
+  }
+
+  .insight {
+    grid-template-columns: 1fr;
+  }
+
+  .projectHead {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .trajectory {
+    width: 100%;
+  }
+
+  .goalState {
+    grid-template-columns: 1fr;
+  }
+
+  .goalState .stateValue,
+  .goalState .trajectory {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+
+  .goalState strong {
+    margin-top: 0;
+  }
+
+  .progressHead {
+    flex-direction: column;
+  }
+
+  .numericProgress,
+  .systemProgress,
+  .researchProgress,
+  .compositeProgress {
+    grid-template-columns: 1fr;
+  }
+
+  .numericProgress > span {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+
+  .recommendation {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .priorities dl {
+    grid-template-columns: 1fr;
+  }
+
+  .relationArrow {
+    grid-template-columns: 1fr;
+  }
+
+  .relationArrow b {
+    grid-row: auto;
+    grid-column: auto;
+    transform: rotate(90deg);
+    justify-self: start;
+  }
+
+  .relationActions {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .relationActions > span {
+    flex: 1 1 100%;
+  }
+
+  .relationActions button {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reportNav button,
+  .goalNav button {
+    transition: none;
+  }
+}

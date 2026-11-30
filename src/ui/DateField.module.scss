@@ -1,0 +1,132 @@
+@use "ui/theme" as t;
+
+.root {
+  position: relative;
+  min-width: 0;
+}
+
+.trigger {
+  @include t.field-trigger;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  font-size: 15px;
+  color: t.$tertiary;
+}
+
+.value {
+  @include t.field-value;
+}
+
+.blank {
+  @include t.field-value;
+
+  font-family: t.$sans;
+  font-size: 13px;
+  color: t.$tertiary;
+}
+
+// ─── Календарь ─────────────────────────────────────────────────────────────────
+
+.sheet {
+  position: fixed;
+  z-index: 90;
+  width: 246px;
+  max-width: calc(100vw - 28px);
+  padding: 10px;
+
+  @include t.popover;
+
+  // Координаты приходят инлайном от положения триггера. Поповер вынесен в `body`, чтобы
+  // прокручиваемые карточки не обрезали его под своей неподвижной шапкой или подвалом.
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.month {
+  color: t.$ink;
+  font-weight: 600;
+
+  @include t.body-s;
+}
+
+.step {
+  @include t.icon-button;
+
+  width: 24px;
+  height: 24px;
+  font-size: 15px;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekday {
+  padding-bottom: 4px;
+  text-align: center;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.cell {
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: t.$r-xs;
+  background: transparent;
+  color: t.$ink;
+  font-family: t.$mono;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background t.$fast,
+    color t.$fast;
+
+  &:hover {
+    background: t.$accent-surface;
+  }
+
+  // Дни соседних месяцев остаются кликабельными: чаще всего именно так и перескакивают
+  // на 1-е число, не трогая стрелки.
+  &._outside {
+    color: t.$tertiary;
+  }
+
+  &._today {
+    @include t.edge(t.$line);
+  }
+
+  &._on {
+    background: t.$accent;
+    color: t.$accent-on;
+    font-weight: 600;
+    box-shadow: none;
+  }
+}
+
+.foot {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.action {
+  @include t.button-ghost;
+
+  flex: 1;
+  font-size: 12px;
+}

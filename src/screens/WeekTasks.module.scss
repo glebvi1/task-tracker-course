@@ -1,0 +1,51 @@
+@use "ui/theme" as t;
+
+// Группы разложены сеткой, а не CSS-колонками: колонка проекта неделима, и разрыв её
+// посередине сделал бы чек-лист нечитаемым. При ширине контента около 880px `auto-fill` даёт
+// ровно две колонки — длину, на которой название задачи ещё не переносится.
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px 24px;
+  align-items: start;
+
+  @include t.mobile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+.group {
+  min-width: 0;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+// Имя проекта — имя собственное, поэтому не `section-title`: капслок на «Репетиторе»
+// читался бы как аббревиатура.
+.groupName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: t.$muted;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body-s;
+
+  &:hover {
+    color: t.$accent;
+  }
+}
+
+.groupRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

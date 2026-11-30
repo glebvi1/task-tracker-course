@@ -1,0 +1,22 @@
+@use "ui/theme" as t;
+
+.primary {
+  @include t.button-primary;
+}
+
+.secondary {
+  @include t.button-secondary;
+}
+
+.ghost {
+  @include t.button-ghost;
+}
+
+.danger {
+  @include t.button-danger;
+}
+
+._block {
+  display: flex;
+  width: 100%;
+}

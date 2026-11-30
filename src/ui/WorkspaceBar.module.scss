@@ -1,0 +1,133 @@
+@use "ui/theme" as t;
+
+.root {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 76px;
+  padding: 12px 38px;
+  border-bottom: 1px solid t.$line-thin;
+  background: rgb(16 18 23 / 92%);
+  backdrop-filter: blur(18px);
+
+  @include t.mobile {
+    top: 52px;
+    gap: 10px;
+    padding: 10px 18px;
+    min-height: 64px;
+  }
+}
+
+.search {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  max-width: 350px;
+  min-width: 0;
+  color: t.$muted;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    color: t.$ink;
+    font-size: 13px;
+
+    @include t.mobile {
+      font-size: 16px;
+    }
+  }
+
+  kbd {
+    flex: none;
+    padding: 3px 6px;
+    border: 1px solid t.$line;
+    border-radius: 6px;
+    font-size: 10px;
+
+    @include t.mobile {
+      display: none;
+    }
+  }
+}
+
+.results {
+  @include t.popover;
+
+  position: absolute;
+  top: 46px;
+  left: 0;
+  width: min(440px, calc(100vw - 36px));
+  padding: 8px;
+
+  button {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: t.$ink;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: t.$control;
+    }
+  }
+
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: t.$muted;
+  }
+
+  p {
+    padding: 8px;
+  }
+}
+
+.today {
+  margin-left: auto;
+  color: t.$muted;
+  font-size: 12px;
+  white-space: nowrap;
+
+  @media (width <= 1100px) {
+    display: none;
+  }
+}
+
+.title {
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 24px;
+
+  label {
+    display: grid;
+    gap: 8px;
+    color: t.$muted;
+  }
+
+  input {
+    @include t.field;
+  }
+
+  select {
+    @include t.select;
+  }
+}

@@ -1,0 +1,244 @@
+@use "ui/theme" as t;
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+
+  @include t.mobile {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
+.backdrop {
+  @include t.backdrop;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  padding: 16px;
+
+  @include t.popover;
+
+  @include t.mobile {
+    max-height: 88%;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+.head {
+  flex: none;
+  margin-bottom: 14px;
+}
+
+.title {
+  margin: 0;
+  color: t.$ink;
+
+  @include t.h2;
+}
+
+.target {
+  margin: 4px 0 0;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+// Что именно сделает подтверждение — отдельной строкой под целью: изъятие обязано быть
+// названо словом, а не выведено читателем из знака «−» в списке.
+.effect {
+  margin: 2px 0 0;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  @include t.scroll;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.groupName {
+  flex: 1;
+  min-width: 0;
+  color: t.$ink;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body;
+}
+
+.groupCount {
+  flex: none;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+// Состав, который остаётся, — фон дельты, а не новость: на ступень тусклее добавляемого.
+.item {
+  color: t.$tertiary;
+  overflow-wrap: anywhere;
+
+  @include t.task-text;
+}
+
+// ─── Разница ───────────────────────────────────────────────────────────────────
+
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.changeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  @include t.section-title;
+}
+
+.changeCount {
+  flex: none;
+  margin-left: auto;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-left: 4px;
+}
+
+// Колонка знака фиксированной ширины: заголовки обеих секций стоят на одной вертикали, и
+// глаз не спотыкается о «−», который на пиксель уже «+».
+.sign {
+  width: 12px;
+  flex: none;
+  text-align: center;
+  line-height: 24px;
+
+  @include t.numeric;
+}
+
+.rowTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include t.task-text;
+}
+
+// Красится только знак, не строка: смысл уже сказан одним глифом, а цветной ряд был бы
+// заливкой смыслом там, где он и так есть. Зачёркивания здесь нет и быть не может — оно в
+// системе занято под «сделана», и строка «уберётся» прочиталась бы наоборот.
+.change._add .sign {
+  color: t.$ok;
+}
+
+.change._drop .sign {
+  color: t.$danger;
+}
+
+.change._add .rowTitle {
+  color: t.$ink;
+}
+
+.change._drop .rowTitle {
+  color: t.$muted;
+}
+
+.keep {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.keepHead {
+  @include t.button-ghost;
+  @include t.section-title;
+
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+}
+
+.caret {
+  display: flex;
+  flex: none;
+  font-size: 14px;
+  transition: transform t.$slow;
+}
+
+.keep._open .caret {
+  transform: rotate(180deg);
+}
+
+.blank {
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-top: 16px;
+  padding-top: 12px;
+  box-shadow: inset 0 1px 0 t.$line-thin;
+}
+
+.total {
+  flex: 1;
+  color: t.$tertiary;
+
+  @include t.caption;
+}

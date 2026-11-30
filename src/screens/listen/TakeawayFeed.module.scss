@@ -1,0 +1,84 @@
+@use "ui/theme" as t;
+
+// Отступ от панели режима — тот же, что у «Продолжить» в библиотеке: панель своего нижнего поля
+// не держит, и шапка первой группы липла к полю поиска.
+.root,
+.empty {
+  margin-top: 16px;
+
+  @include t.mobile {
+    margin-top: 12px;
+  }
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @include t.mobile {
+    gap: 16px;
+  }
+}
+
+.head {
+  @include t.row;
+
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &._removed .cover {
+    opacity: 0.5;
+  }
+}
+
+.cover {
+  @include t.cover(32px);
+}
+
+.headMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.episodeTitle {
+  overflow: hidden;
+  color: t.$ink;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.body-s;
+}
+
+.author {
+  overflow: hidden;
+  color: t.$tertiary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.caption;
+}
+
+// На компьютере текст записей стоит на вертикали названия выпуска: 6px поля строки + 32px
+// обложки + 10px зазора. На телефоне ширина дороже вертикали.
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0 0 0 48px;
+  list-style: none;
+
+  @include t.mobile {
+    padding-left: 0;
+  }
+}

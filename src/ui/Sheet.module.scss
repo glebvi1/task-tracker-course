@@ -1,0 +1,151 @@
+@use "ui/theme" as t;
+
+@mixin column {
+  width: 100%;
+  padding-right: 28px;
+  padding-left: 28px;
+
+  @include t.mobile {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  max-height: 100vh;
+  max-height: 100svh;
+}
+
+.backdrop {
+  @include t.backdrop;
+
+  opacity: 0;
+  backdrop-filter: blur(5px);
+  transition: opacity t.$slow;
+
+  &._on {
+    opacity: 1;
+  }
+}
+
+.sheet {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(580px, 100%);
+  background: t.$surface-1;
+  box-shadow:
+    inset 1px 0 0 t.$line,
+    -20px 0 70px rgb(0 0 0 / 25%);
+  transform: translateX(100%);
+  transition: transform t.$slow;
+
+  @include t.mobile {
+    width: 100%;
+    transform: translateY(100%);
+    box-shadow: none;
+  }
+
+  &._on {
+    transform: none;
+  }
+}
+
+.head {
+  position: relative;
+  flex: none;
+  padding-top: 26px;
+  padding-bottom: 22px;
+  box-shadow: inset 0 -1px 0 t.$line-thin;
+
+  @include t.mobile {
+    padding-top: 30px;
+    padding-bottom: 18px;
+  }
+}
+
+.grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 24px;
+  touch-action: none;
+  user-select: none;
+}
+
+.gripBar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: t.$line;
+}
+
+.headRow {
+  @include column;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.headMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.close {
+  @include t.icon-button;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid t.$line;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @include t.scroll;
+}
+
+.bodyColumn {
+  @include column;
+
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+
+.foot {
+  flex: none;
+  box-shadow: inset 0 1px 0 t.$line-thin;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.footRow {
+  @include column;
+
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .backdrop {
+    transition-duration: 0.01ms;
+  }
+}

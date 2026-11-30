@@ -1,0 +1,138 @@
+@use "ui/theme" as t;
+
+.about {
+  max-width: 620px;
+  margin: -6px 0 14px;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+// Отчёты без разбора — не поломка, но и не то, чего хотят: предупреждение жёлтое, а не
+// красное, и висит ровно до тех пор, пока включённых ролей нет.
+.warning {
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border-radius: t.$r;
+  background: t.$warn-bg;
+  color: t.$ink;
+
+  @include t.body-s;
+  @include t.edge(t.$warn);
+}
+
+.broken {
+  margin-bottom: 16px;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slot {
+  padding: 14px;
+  transition: box-shadow t.$fast;
+
+  @include t.card;
+
+  // Включённая роль обведена акцентом: из пяти плашек глаз должен сразу выхватывать те,
+  // что реально участвуют в жеребьёвке перед отчётом.
+  &._on {
+    box-shadow: inset 0 0 0 1px t.$accent-stroke;
+  }
+
+  // Выключенная роль приглушена целиком: она остаётся настроенной, но в отчёты не попадёт,
+  // и это должно читаться с одного взгляда, а не по подписи у тумблера.
+  &._off {
+    background: transparent;
+  }
+}
+
+.slotHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: t.$r-xs;
+  background: t.$control;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.name {
+  @include t.field;
+
+  flex: 1;
+  font-weight: 600;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: t.$muted;
+
+  @include t.body-s;
+}
+
+.persona {
+  @include t.textarea;
+}
+
+.slot._off .name,
+.slot._off .persona {
+  color: t.$muted;
+}
+
+.slotFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+// Выбор основной роли не сохраняется кнопкой — он применяется сразу, поэтому и стоит не
+// рядом с «Сохранить», а на другом краю подвала.
+.primary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: t.$tertiary;
+
+  @include t.body-s;
+}
+
+// Основная роль отмечена дважды и оба раза тихо: маркер выбора и подсвеченный номер слота.
+// Из пяти одинаковых плашек глаз должен выхватывать её без чтения подписей.
+.slot._primary .primary {
+  color: t.$muted;
+}
+
+.slot._primary .number {
+  background: t.$accent-overlay;
+  color: t.$accent-on;
+}
+
+@include t.mobile {
+  .slotHead {
+    flex-wrap: wrap;
+  }
+
+  .name {
+    flex: 1 0 60%;
+  }
+}

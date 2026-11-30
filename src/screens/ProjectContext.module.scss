@@ -1,0 +1,268 @@
+@use "ui/theme" as t;
+
+.root {
+  margin: 18px 0;
+  padding: 18px 22px;
+  border: 1px solid t.$line;
+  border-radius: 14px;
+  background: t.$surface-1;
+}
+
+// Свёрнутая строка — тот же ритм, что у строки списка: контекст не карточка и не панель,
+// а одна строка над задачами.
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: t.$r-xs;
+  background: transparent;
+  font-family: t.$sans;
+  text-align: left;
+  cursor: pointer;
+  transition: background t.$fast;
+
+  @include t.focus-edge;
+
+  &:hover {
+    background: t.$accent-surface;
+  }
+}
+
+.caret {
+  display: flex;
+  flex: none;
+  color: t.$tertiary;
+  font-size: 16px;
+  transform: rotate(-90deg);
+  transition: transform t.$slow;
+}
+
+.head._open .caret {
+  transform: rotate(0deg);
+}
+
+.title {
+  flex: none;
+
+  @include t.section-title;
+}
+
+.summary {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  // Содержимое встаёт под заголовок, а не под шеврон: раскрытый блок читается как один
+  // отступ вправо, без второй колонки.
+  margin-top: 8px;
+  padding-left: 24px;
+}
+
+.about,
+.blank {
+  margin: 0;
+
+  @include t.body-s;
+}
+
+.about {
+  color: t.$muted;
+}
+
+.blank {
+  color: t.$tertiary;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  @include t.row;
+
+  align-items: center;
+  transition:
+    background t.$fast,
+    opacity t.$fast;
+
+  // Выключенный материал приглушён целиком: он остаётся приложенным, но в разбор не
+  // попадёт, и это должно читаться с одного взгляда, а не по галочке слева.
+  &._off {
+    opacity: 0.45;
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  @include t.body;
+}
+
+.size {
+  flex: none;
+  color: t.$tertiary;
+
+  @include t.numeric;
+}
+
+.synced {
+  flex: none;
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  opacity: 0;
+  transition: opacity t.$fast;
+}
+
+.row:hover .actions,
+.row:focus-within .actions {
+  opacity: 1;
+}
+
+.action {
+  @include t.button-ghost;
+
+  padding: 2px 8px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.remove {
+  @include t.icon-button;
+
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+
+  // Специфичность повторяет миксин (`:not(:disabled)`), иначе его hover перебил бы этот.
+  &:hover:not(:disabled) {
+    background: t.$danger-bg;
+    color: t.$danger;
+  }
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Настоящий `input[type=file]` рисует браузер своим шрифтом и своей кнопкой, поэтому он
+// спрятан, а нажимают на обычную кнопку системы.
+.picker {
+  display: none;
+}
+
+.url {
+  @include t.field;
+
+  flex: 1;
+  max-width: 420px;
+
+  @include t.body-s;
+
+  @include t.mobile {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.budget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meter {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+.hint {
+  color: t.$muted;
+
+  @include t.caption;
+}
+
+// ─── Перетаскивание ────────────────────────────────────────────────────────────
+
+.zone {
+  position: relative;
+}
+
+// Ни пунктира, ни иконки-облака: приглашение рисуется теми же средствами, что и всё
+// остальное — контур акцентом и его же восьмипроцентная заливка.
+.overlay {
+  position: absolute;
+  z-index: 3;
+  inset: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: t.$r;
+  background: t.$accent-surface;
+
+  // События оверлей не ловит: иначе его же появление читалось бы как `dragleave`.
+  pointer-events: none;
+
+  @include t.edge(t.$accent-stroke);
+}
+
+.overlayCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 20px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+
+  @include t.edge(t.$accent-stroke);
+}
+
+.overlayText {
+  color: t.$ink;
+
+  @include t.body-lg;
+}
+
+.overlayHint {
+  color: t.$tertiary;
+
+  @include t.caption;
+}
+
+@include t.mobile {
+  .add {
+    flex-wrap: wrap;
+  }
+
+  .url {
+    max-width: none;
+  }
+}

@@ -1,0 +1,36 @@
+@use "ui/theme" as t;
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.mark {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+
+// Заливка и кольцо цвета проекта приходят инлайном — в SCSS этого набора нет.
+._done,
+._open {
+  background: transparent;
+}
+
+// Убитая задача цвет проекта не носит: кольцо третичное, тусклее любой живой метки.
+._killed {
+  box-shadow: inset 0 0 0 1.5px t.$tertiary;
+}
+
+.more {
+  color: t.$tertiary;
+
+  @include t.numeric;
+
+  font-size: 10px;
+  line-height: 12px;
+}

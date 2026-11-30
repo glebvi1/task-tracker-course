@@ -1,0 +1,229 @@
+@use "ui/theme" as t;
+
+// ─── Шапка ─────────────────────────────────────────────────────────────────────
+
+.title {
+  margin: 0;
+  color: t.$ink;
+
+  @include t.h3;
+}
+
+.episode {
+  margin-top: 2px;
+  overflow: hidden;
+  color: t.$muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include t.caption;
+}
+
+// ─── Тело ──────────────────────────────────────────────────────────────────────
+
+.timecode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+
+.unset {
+  @include t.icon-button;
+
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+
+  // Под пальцем 36×36, строка таймкода остаётся 24px.
+  @media (hover: none) {
+    width: 36px;
+    height: 36px;
+    margin: -6px;
+  }
+}
+
+.restore {
+  @include t.button-ghost;
+
+  padding: 4px 8px;
+  font-size: 12px;
+
+  svg {
+    font-size: 12px;
+  }
+}
+
+.restoreTime {
+  @include t.numeric;
+}
+
+// Высоту поля по содержимому считает компонент; `min-height` держит место под мысль, чтобы
+// пустая шторка не выглядела формой на одну строку.
+.field {
+  @include t.textarea;
+
+  display: block;
+  min-height: 140px;
+  overflow: hidden;
+  resize: none;
+
+  @include t.mobile {
+    min-height: 160px;
+  }
+}
+
+.under {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: 6px;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.note {
+  color: t.$muted;
+
+  @include t.caption;
+
+  &._warn {
+    color: t.$warn;
+  }
+}
+
+// Не в подвале: деструктивная кнопка рядом с «Сохранить» стоила бы черновика при промахе.
+.dropDraft {
+  @include t.button-ghost;
+
+  flex: none;
+  padding: 2px 8px;
+  color: t.$tertiary;
+  font-size: 12px;
+
+  &:hover:not(:disabled) {
+    background: t.$danger-bg;
+    color: t.$danger;
+  }
+
+  // Под пальцем 22px — промах. Прирост гасится полями: строка под полем не должна расти.
+  @media (hover: none) {
+    min-height: 36px;
+    margin: -8px 0;
+  }
+}
+
+// ─── Кнопки записи (и в записи вывода в ленте) ─────────────────────────────────
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.inline {
+  @include t.button-ghost;
+
+  padding: 2px 8px;
+  font-size: 12px;
+
+  svg {
+    font-size: 12px;
+  }
+
+  // «Переслушать», «Повторить», «Удалить» стоят вплотную — под пальцем им нужна высота.
+  @media (hover: none) {
+    min-height: 36px;
+  }
+}
+
+// ─── Подвал ────────────────────────────────────────────────────────────────────
+
+.mic {
+  @include t.button-secondary;
+
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  font-size: 20px;
+
+  @include t.desktop {
+    width: 36px;
+    height: 36px;
+  }
+
+  // Красной точки «REC» нет: красный в системе — опасность и ошибка, а запись — ни то ни другое.
+  &._on {
+    background: t.$accent-overlay;
+    color: t.$accent;
+
+    @include t.edge(t.$accent-stroke);
+
+    &:hover:not(:disabled) {
+      background: t.$accent-overlay;
+    }
+  }
+}
+
+// Полоски двигает сам звук — своей анимации у них нет.
+.level {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 2px;
+  flex: none;
+  height: 20px;
+}
+
+.levelBar {
+  width: 3px;
+  border-radius: 1px;
+  background: t.$muted;
+}
+
+.timer {
+  @include t.numeric;
+
+  align-self: center;
+  color: t.$ink;
+  font-size: 13px;
+
+  &._warn {
+    color: t.$warn;
+    font-weight: 600;
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.cancel {
+  @include t.icon-button;
+
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.save {
+  align-self: center;
+  min-width: 120px;
+
+  @include t.mobile {
+    flex: 1;
+    height: 44px;
+  }
+}

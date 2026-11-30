@@ -1,0 +1,96 @@
+@use "ui/theme" as t;
+
+// Запись вывода — как своя запись лога задачи: карточка на `surface-2`.
+.root {
+  padding: 8px 10px;
+  border-radius: t.$r;
+  background: t.$surface-2;
+  transition: box-shadow t.$slow;
+
+  @include t.edge(t.$line);
+
+  @include t.mobile {
+    padding: 10px 12px;
+  }
+
+  // Рельс и контур акцентом — язык «текущего» из спринта. Появляется сразу, а уходит
+  // переходом: подсветка отвечает на «Сохранить», а гаснуть должна незаметно.
+  &._fresh {
+    box-shadow:
+      inset 2px 0 0 t.$accent,
+      inset 0 0 0 1px t.$accent-stroke;
+    transition: none;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 22px;
+  margin-bottom: 4px;
+}
+
+.timecode {
+  @include t.timecode;
+
+  // Таймкодом перематывают на ходу, а чип всего 20px. Прирост гасится полями — шапка записи
+  // не растёт.
+  @media (hover: none) {
+    min-height: 32px;
+    margin: -6px 0;
+  }
+}
+
+.stamp {
+  color: t.$muted;
+
+  @include t.numeric;
+}
+
+.menu {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity t.$fast;
+
+  .root:hover &,
+  .root:focus-within & {
+    opacity: 1;
+  }
+
+  // Кнопка меню записи мельче, чем у строки выпуска: запись плотнее строки.
+  > button {
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+
+    > button {
+      width: 36px;
+      height: 36px;
+      margin: -7px;
+    }
+  }
+}
+
+.text {
+  max-width: 72ch;
+  margin: 0;
+  color: t.$ink;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  @include t.body;
+}
+
+// Ghost-кнопки выступают влево на своё поле, чтобы подпись стояла на вертикали текста.
+.recordings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 4px 0 0 -8px;
+}
