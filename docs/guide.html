@@ -1,0 +1,4393 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tracker изнутри — учебный справочник по проекту</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f7f6f1;
+        --panel: #fffefa;
+        --ink: #1d2925;
+        --muted: #4b5a53;
+        --accent: #205942;
+        --soft: #e9f1e9;
+        --line: #d3dad1;
+        --dark: #172f25;
+        --mono: "Cascadia Mono", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.6 "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        color: #0c3622;
+      }
+      :focus-visible {
+        outline: 2px solid #347451;
+        outline-offset: 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .skip {
+        position: absolute;
+        z-index: 3;
+        left: 1rem;
+        top: 1rem;
+        transform: translateY(-180%);
+        padding: 0.5rem 1rem;
+        background: var(--panel);
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .masthead {
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .masthead-inner {
+        max-width: 1340px;
+        margin: auto;
+        padding: 1rem max(1.35rem, 3.2vw);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.65rem;
+        align-items: center;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 720;
+      }
+      .brand::before {
+        content: "";
+        height: 0.8rem;
+        width: 0.8rem;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        box-shadow:
+          inset 0 0 0 2px var(--panel),
+          inset 0 0 0 0.45rem var(--accent);
+      }
+      .masthead code {
+        color: var(--muted);
+        font-size: 0.79rem;
+      }
+      .layout {
+        max-width: 1340px;
+        margin: auto;
+        padding: 0 max(1.35rem, 3.2vw);
+        display: grid;
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4.5rem);
+      }
+      .sidebar {
+        align-self: start;
+        position: sticky;
+        top: 0;
+        padding-block: 3rem 1rem;
+      }
+      .sidebar nav {
+        display: grid;
+        gap: 0.2rem;
+      }
+      .sidebar a {
+        padding: 0.4rem 0.7rem;
+        border-radius: 0.25rem;
+        text-decoration: none;
+        font-size: 0.91rem;
+        font-weight: 610;
+      }
+      .sidebar a:hover,
+      .sidebar a:focus-visible {
+        background: var(--soft);
+      }
+      .sidebar .subnav {
+        margin-left: 0.85rem;
+        padding-left: 0.75rem;
+        border-left: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 500;
+      }
+      main {
+        min-width: 0;
+      }
+      .intro {
+        padding-block: clamp(2.4rem, 6vw, 5rem) 2.4rem;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        letter-spacing: -0.025em;
+        font-weight: 500;
+        line-height: 1.11;
+      }
+      h1 {
+        margin: 0 0 0.8rem;
+        font-size: clamp(3rem, 6.1vw, 6rem);
+      }
+      h2 {
+        margin: 0 0 0.8rem;
+        font-size: clamp(2.1rem, 4vw, 3.5rem);
+      }
+      h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1.14rem;
+        line-height: 1.35;
+      }
+      p {
+        margin: 0 0 0.95rem;
+      }
+      .lede {
+        font-size: clamp(1.07rem, 2vw, 1.3rem);
+        max-width: 62ch;
+      }
+      .meta {
+        font-size: 0.89rem;
+        color: var(--muted);
+      }
+      section[id],
+      article[id],
+      details[id] {
+        scroll-margin-top: 1.5rem;
+      }
+      .chapter {
+        border-top: 1px solid var(--line);
+        padding-block: 2.7rem 3.4rem;
+      }
+      .chapter > p {
+        max-width: 77ch;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-top: 1.28rem;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 1rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.45rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      .tile:hover {
+        background: var(--soft);
+        border-color: #9eb4a3;
+      }
+      .tile strong {
+        color: var(--accent);
+        font-size: 1rem;
+      }
+      .tile span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-top: 0.2rem;
+      }
+      code {
+        font: 0.9em var(--mono);
+        overflow-wrap: anywhere;
+      }
+      p code,
+      li code,
+      dd code {
+        padding: 0.08em 0.25em;
+        background: var(--soft);
+        border-radius: 0.18rem;
+      }
+      .flow {
+        display: grid;
+        list-style: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.15rem;
+        margin: 1.45rem 0 1.6rem;
+        padding: 0;
+      }
+      .flow li {
+        position: relative;
+        min-width: 0;
+        background: var(--dark);
+        border-radius: 0.4rem;
+        color: #f4fbf6;
+        padding: 0.85rem 0.92rem;
+        line-height: 1.4;
+      }
+      .flow li + li::before {
+        position: absolute;
+        top: 0.85rem;
+        right: calc(100% + 0.16rem);
+        content: "→";
+        color: var(--accent);
+      }
+      .flow b,
+      .flow small {
+        display: block;
+      }
+      .flow small {
+        margin-top: 0.25rem;
+        color: #cae0d1;
+        font-size: 0.8rem;
+      }
+      .topic {
+        border-top: 1px solid var(--line);
+        margin-top: 1.4rem;
+        padding-top: 1.3rem;
+      }
+      .topic p,
+      .topic ol,
+      .topic ul {
+        max-width: 79ch;
+      }
+      ol,
+      ul {
+        padding-left: 1.5rem;
+      }
+      .steps li + li {
+        margin-top: 0.53rem;
+      }
+      .callout {
+        padding: 1rem 1.2rem;
+        background: var(--soft);
+        border-left: 3px solid #659176;
+        margin-block: 1.3rem;
+      }
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+      pre {
+        font: 0.85rem/1.6 var(--mono);
+        margin-block: 0.7rem 1.2rem;
+        padding: 0.9rem 1rem;
+        background: var(--dark);
+        color: #f2fbf4;
+        border-radius: 0.36rem;
+        overflow: auto;
+      }
+      pre code {
+        font: inherit;
+        overflow-wrap: normal;
+      }
+      .scroll-table {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.65rem 0.69rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-size: 0.89rem;
+      }
+      .search {
+        margin: 1.35rem 0 1.7rem;
+        max-width: 39rem;
+      }
+      .search label {
+        display: block;
+        font-weight: 680;
+        margin-bottom: 0.35rem;
+      }
+      .search input {
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border-radius: 0.35rem;
+        border: 1px solid #82968b;
+        background: var(--panel);
+        color: var(--ink);
+        font: inherit;
+      }
+      .search p {
+        margin: 0.35rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .catalog-group {
+        margin: 1.4rem 0;
+      }
+      .catalog-group h3 {
+        margin-bottom: 0.72rem;
+      }
+      .folder {
+        border: 1px solid var(--line);
+        border-radius: 0.35rem;
+        background: var(--panel);
+        margin-bottom: 0.45rem;
+        scroll-margin-top: 1rem;
+      }
+      .folder:target {
+        border-color: #5b8166;
+      }
+      .folder summary {
+        display: grid;
+        grid-template-columns: 1rem minmax(0, 1fr) max-content;
+        column-gap: 0.55rem;
+        padding: 0.63rem 0.85rem;
+        align-items: baseline;
+        cursor: pointer;
+        list-style: none;
+      }
+      .folder summary::-webkit-details-marker {
+        display: none;
+      }
+      .folder summary::before {
+        content: "+";
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .folder[open] summary::before {
+        content: "−";
+      }
+      .folder summary:hover,
+      .folder[open] summary {
+        background: var(--soft);
+      }
+      .folder-name {
+        min-width: 0;
+      }
+      .folder-name code {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .folder-name span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.83rem;
+      }
+      .folder-count {
+        color: var(--muted);
+        font: 0.79rem var(--mono);
+      }
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0 0.85rem;
+      }
+      .file-list li {
+        display: grid;
+        grid-template-columns: minmax(9rem, 1fr) minmax(0, 1.85fr);
+        gap: 0.7rem;
+        padding: 0.55rem 0;
+        border-top: 1px solid var(--line);
+        align-items: baseline;
+      }
+      .file-list p {
+        margin: 0;
+        font-size: 0.89rem;
+      }
+      .file-list a {
+        min-width: 0;
+        line-height: 1.35;
+      }
+      .file-list code {
+        font-size: 0.83rem;
+      }
+      footer {
+        padding-block: 1.15rem 2.8rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 171px minmax(0, 1fr);
+          gap: 1.5rem;
+        }
+        .tiles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 700px) {
+        .layout {
+          display: block;
+        }
+        .sidebar {
+          position: static;
+          padding: 0.65rem 0 0;
+        }
+        .sidebar nav {
+          display: flex;
+          flex-wrap: wrap;
+        }
+        .sidebar a {
+          padding: 0.27rem 0.54rem;
+        }
+        .sidebar .subnav {
+          display: none;
+        }
+        .intro {
+          padding-block: 2rem 1.5rem;
+        }
+        .chapter {
+          padding-block: 2.1rem;
+        }
+        .flow {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .flow li:nth-child(3)::before {
+          content: none;
+        }
+      }
+      @media (max-width: 425px) {
+        .file-list li {
+          grid-template-columns: 1fr;
+          gap: 0.14rem;
+        }
+        .tiles {
+          grid-template-columns: 1fr;
+        }
+        .tile {
+          padding: 0.75rem 0.85rem;
+        }
+      }
+      @media print {
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .sidebar,
+        .masthead,
+        .search {
+          display: none;
+        }
+        .flow li,
+        pre {
+          background: #f0f3ef;
+          color: #111;
+        }
+        .flow small {
+          color: #222;
+        }
+        h2,
+        h3,
+        summary {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="#top">Gyromind / Tracker</a>
+        <code>task-tracker-course</code>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <nav aria-label="Оглавление">
+          <a href="#map">Карта проекта</a>
+          <a href="#architecture">Как это работает</a>
+          <a class="subnav" href="#task">Сохранение задачи</a>
+          <a class="subnav" href="#offline">Аудио и офлайн</a>
+          <a href="#deploy">Деплой на сервер</a>
+          <a class="subnav" href="#release">Подготовка и запуск</a>
+          <a href="#catalog">Все файлы</a>
+        </nav>
+      </aside>
+      <main id="main">
+        <header class="intro">
+          <h1>Tracker изнутри</h1>
+          <p class="lede">
+            Что происходит после клика в календаре, где хранятся данные и как
+            новая версия доезжает до сервера.
+          </p>
+          <p class="meta">Учебная версия · 354 файла · 1 декабря 2026 года</p>
+        </header>
+
+        <section class="chapter" id="map">
+          <h2>Карта проекта</h2>
+          <p>
+            Откройте нужную папку, чтобы увидеть назначение её файлов. Поиск по
+            путям и описаниям находится в каталоге.
+          </p>
+          <div class="tiles">
+            <a class="tile" href="#folder-src-screens"
+              ><strong>Экраны</strong
+              ><span
+                >Календарь, проекты, задачи, дневник, отчёты и «Слушать».</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-store"
+              ><strong>Клиентское состояние</strong
+              ><span
+                >Что браузер уже загрузил и что меняет после ответа
+                сервера.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-api"
+              ><strong>Запросы из браузера</strong
+              ><span
+                >Как экран читает данные и передаёт изменения на сервер.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-domain"
+              ><strong>Правила и форматы</strong
+              ><span
+                >Что такое задача, неделя, запись дневника и повторение.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-server-api"
+              ><strong>Сервер</strong
+              ><span
+                >Принимает запросы, проверяет доступ и выполняет команды.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-server"
+              ><strong>Хранилище</strong
+              ><span
+                >Как PostgreSQL хранит задачи, проекты, дневник и другие
+                данные.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-listen"
+              ><strong>Аудио и офлайн</strong
+              ><span
+                >Плеер, загрузки, локальная библиотека и синхронизация.</span
+              ></a
+            >
+            <a class="tile" href="#folder-src-server-mcp"
+              ><strong>Интеграции</strong
+              ><span
+                >Wiki и MCP используют серверные операции. Google Sheets
+                обновляет контекст и CRM.</span
+              ></a
+            >
+            <a class="tile" href="#deploy"
+              ><strong>Развёртывание</strong
+              ><span
+                >Как запустить демо и собрать версию для своего сервера.</span
+              ></a
+            >
+          </div>
+        </section>
+
+        <section class="chapter" id="architecture">
+          <h2>Как это работает</h2>
+          <p>
+            Tracker — веб-приложение с двумя частями.
+            <strong>Фронтенд</strong> работает в браузере и рисует интерфейс на
+            React. <strong>Бэкенд</strong> работает на сервере и принимает
+            HTTP-запросы через Fastify. PostgreSQL хранит данные, которые
+            переживают закрытие браузера и перезапуск сервера.
+          </p>
+          <ol class="flow" aria-label="Путь от экрана к данным">
+            <li>
+              <b>React</b><small>Показывает экран и принимает действие</small>
+            </li>
+            <li>
+              <b>HTTP API</b
+              ><small>Передаёт запрос и ответ в формате JSON</small>
+            </li>
+            <li>
+              <b>Fastify</b><small>Проверяет доступ и выполняет команду</small>
+            </li>
+            <li>
+              <b>PostgreSQL</b
+              ><small>Читает и сохраняет строки в таблицах</small>
+            </li>
+          </ol>
+          <article class="topic" id="startup">
+            <h3>Что загружается при открытии</h3>
+            <p>
+              Браузер получает
+              <a href="../index.html"><code>index.html</code></a
+              >. Точка входа
+              <a href="../src/main.tsx"><code>src/main.tsx</code></a> подключает
+              React, а
+              <a href="../src/app.tsx"><code>src/app.tsx</code></a> выбирает
+              экран по адресу. Например, адрес проекта открывает страницу
+              проекта, а адрес календаря — соответствующую неделю.
+            </p>
+            <p>
+              Клиент проверяет <code>GET /api/auth/session</code>. При входе
+              Fastify сверяет пароль, подписывает сессию и выставляет cookie
+              <code>tracker_session</code>. Браузер прикладывает её к следующим
+              запросам.
+              <a href="../src/api/client.ts"><code>src/api/client.ts</code></a>
+              ·
+              <a href="../src/server/auth/routes.ts"
+                ><code>src/server/auth/routes.ts</code></a
+              >
+              ·
+              <a href="../src/server/auth/session.ts"
+                ><code>src/server/auth/session.ts</code></a
+              >
+            </p>
+            <p>
+              После входа <code>GET /api/snapshot</code> возвращает
+              <strong>снимок</strong> — один JSON с проектами, задачами, целями,
+              логами, рутинами и связанными данными. React хранит его в памяти
+              вкладки. Дневник и аудиобиблиотека загружаются своими запросами.
+              <a href="../src/server/api/snapshot.ts"
+                ><code>src/server/api/snapshot.ts</code></a
+              >
+              ·
+              <a href="../src/store/store.tsx"
+                ><code>src/store/store.tsx</code></a
+              >
+            </p>
+          </article>
+          <article class="topic" id="task">
+            <h3>Пример. Сохраняем новую дату задачи</h3>
+            <ol class="steps">
+              <li>
+                Редактор
+                <a href="../src/screens/TaskCard.tsx"
+                  ><code>src/screens/TaskCard.tsx</code></a
+                >
+                вызывает действие из
+                <a href="../src/store/store.tsx"
+                  ><code>src/store/store.tsx</code></a
+                >. HTTP-клиент
+                <a href="../src/api/client.ts"
+                  ><code>src/api/client.ts</code></a
+                >
+                отправляет <code>PATCH /api/tasks/:id</code> с новыми полями.
+              </li>
+              <li>
+                <a href="../src/server/api/tasks.ts"
+                  ><code>src/server/api/tasks.ts</code></a
+                >
+                проверяет сессию и схему данных, читает задачу и согласует
+                изменения с проектом и спринтом. Пустое поле
+                <code>null</code> означает очистку. Пропущенное поле сохраняет
+                прежнее значение.
+              </li>
+              <li>
+                <a href="../src/server/db.ts"><code>src/server/db.ts</code></a>
+                рассчитывает изменения в SQL.
+                <a href="../src/domain/task-plan.ts"
+                  ><code>src/domain/task-plan.ts</code></a
+                >
+                определяет неделю по плановой дате или событию. Неделя хранится
+                как понедельник по Москве. Напоминание и фактическое время
+                завершения хранятся отдельно.
+              </li>
+              <li>
+                Postgres сохраняет запись. Сервер возвращает объект задачи,
+                клиент подставляет его в снимок, и календарь и проект показывают
+                одну правку.
+              </li>
+            </ol>
+          </article>
+          <article class="topic" id="journal">
+            <h3>Дневник, рутины и повторяющиеся задачи</h3>
+            <p>
+              <strong>Дневник.</strong> Дата и вид периода находятся в адресе.
+              Экран запрашивает записи за диапазон и сохраняет исходный текст.
+              Ключ <code>requestId</code> позволяет повторить отправку после
+              потери связи без второй записи. Если тот же ключ пришёл с другим
+              текстом или днём, API отвечает <code>409</code>.
+              <a href="../src/screens/Journal.tsx"
+                ><code>src/screens/Journal.tsx</code></a
+              >
+              ·
+              <a href="../src/server/api/journal.ts"
+                ><code>src/server/api/journal.ts</code></a
+              >
+            </p>
+            <p>
+              <strong>Рутины.</strong> Привычка и ежедневная отметка хранятся
+              отдельно. Галочка за вторник относится только к этому дню.
+              <strong>Повторяющиеся задачи</strong> появляются, когда сервер
+              вычисляет будущие даты по правилу и заранее создаёт обычные
+              задачи.
+              <a href="../src/server/routine.ts"
+                ><code>src/server/routine.ts</code></a
+              >
+              ·
+              <a href="../src/server/schedule/recurrence.ts"
+                ><code>src/server/schedule/recurrence.ts</code></a
+              >
+              ·
+              <a href="../src/domain/recur.ts"
+                ><code>src/domain/recur.ts</code></a
+              >
+            </p>
+            <p>
+              <strong>Фоновая работа.</strong> В окружении демо планировщик
+              выключен. Если его включить, он запускает синхронизацию Google
+              Sheets и создание повторений по московскому времени. Код прежних
+              сценариев Telegram и ИИ сохранился в репозитории. Действующие
+              маршруты и фоновые процессы видны в точках входа.
+              <a href="../src/server/schedule/clock.ts"
+                ><code>src/server/schedule/clock.ts</code></a
+              >
+              ·
+              <a href="../src/server/index.ts"
+                ><code>src/server/index.ts</code></a
+              >
+              ·
+              <a href="../src/server/server.ts"
+                ><code>src/server/server.ts</code></a
+              >
+            </p>
+          </article>
+          <article class="topic" id="offline">
+            <h3>«Слушать» и диктовка</h3>
+            <p>
+              <strong>От ссылки до аудио.</strong> API ставит выпуск в очередь.
+              Фоновый воркер загружает источник через yt-dlp или берёт
+              загруженный файл, преобразует звук с ffmpeg и отмечает выпуск
+              готовым. Постоянные сведения о выпуске, позиции и выводы живут в
+              Postgres. Аудио и обложки лежат в отдельном дисковом томе.
+              <a href="../src/server/listen/routes.ts"
+                ><code>src/server/listen/routes.ts</code></a
+              >
+              ·
+              <a href="../src/server/listen/worker.ts"
+                ><code>src/server/listen/worker.ts</code></a
+              >
+              ·
+              <a href="../src/server/listen/media.ts"
+                ><code>src/server/listen/media.ts</code></a
+              >
+            </p>
+            <p>
+              <strong>На устройстве.</strong> PWA — веб-приложение, которое
+              можно установить на телефон или компьютер. Его service worker —
+              браузерный скрипт, который может ответить из кэша до обращения к
+              сети. Он сохраняет оболочку приложения и обслуживает скачанные
+              части аудио. IndexedDB, локальная база браузера, хранит копию
+              библиотеки, черновики и очередь изменений. Когда связь
+              возвращается, клиент синхронизирует очередь с сервером.
+              <a href="../src/sw/index.ts"><code>src/sw/index.ts</code></a> ·
+              <a href="../src/listen/idb.ts"><code>src/listen/idb.ts</code></a>
+              ·
+              <a href="../src/listen/sync.ts"
+                ><code>src/listen/sync.ts</code></a
+              >
+            </p>
+            <p>
+              <strong>Обновление PWA.</strong> Чтобы новая сборка не обрывала
+              действие, вкладка ждёт окончания ввода, записи, воспроизведения,
+              передачи файлов и записи в IndexedDB.
+              <a href="../src/listen/updates.ts"
+                ><code>src/listen/updates.ts</code></a
+              >
+              ·
+              <a href="../src/listen/start.ts"
+                ><code>src/listen/start.ts</code></a
+              >
+            </p>
+            <p>
+              <strong>Диктовка.</strong> Браузер отправляет запись в
+              <code>/api/voice/transcribe</code>. Для записи до пяти минут
+              маршрутизатор сначала обращается к Groq, при отказе пробует
+              Deepgram. Длинная запись идёт сразу в Deepgram. Ответ содержит
+              текст, который пользователь может отредактировать.
+              <a href="../src/ui/VoiceInput.tsx"
+                ><code>src/ui/VoiceInput.tsx</code></a
+              >
+              ·
+              <a href="../src/server/api/voice.ts"
+                ><code>src/server/api/voice.ts</code></a
+              >
+              ·
+              <a href="../src/server/voice/deepgram.ts"
+                ><code>src/server/voice/deepgram.ts</code></a
+              >
+            </p>
+          </article>
+          <article class="topic" id="wiki">
+            <h3>Как Wiki и MCP используют те же данные</h3>
+            <p>
+              Внешняя интеграция использует токен Bearer. MCP — протокол, через
+              который клиент может вызывать описанные трекером инструменты.
+              Инструменты передают запрос тем же Fastify-обработчикам, что
+              обслуживают HTTP API.
+              <a href="../src/server/mcp/server.ts"
+                ><code>src/server/mcp/server.ts</code></a
+              >
+              ·
+              <a href="../src/server/mcp/catalog.ts"
+                ><code>src/server/mcp/catalog.ts</code></a
+              >
+            </p>
+            <p>
+              Сервер сверяет версии объектов у записывающих команд. Изменение,
+              история версии и результат команды сохраняются в одной транзакции.
+              PostgreSQL подтверждает всю операцию целиком или откатывает её при
+              сбое. Повтор с тем же идентификатором команды может получить
+              сохранённый результат. Экспорт отдаёт изменения порциями по
+              курсору.
+              <a href="../src/server/api/wiki.ts"
+                ><code>src/server/api/wiki.ts</code></a
+              >
+              ·
+              <a href="../src/server/wiki-db.ts"
+                ><code>src/server/wiki-db.ts</code></a
+              >
+            </p>
+          </article>
+          <article class="topic" id="run-local">
+            <h3>Локальный запуск</h3>
+            <p>
+              Учебная версия запускает PostgreSQL в Docker, Fastify на порту
+              <code>3100</code> и Vite на <code>5174</code>. Vite пересылает
+              запросы <code>/api</code> в Fastify, поэтому страница и запросы
+              используют один адрес браузера. Все команды выполняются из корня
+              репозитория. Два последних процесса запускаются в отдельных
+              терминалах. <a href="../README.md"><code>README.md</code></a> ·
+              <a href="../compose.yml"><code>compose.yml</code></a> ·
+              <a href="../etc/vite.config.ts"
+                ><code>etc/vite.config.ts</code></a
+              >
+            </p>
+            <pre><code>pnpm install --frozen-lockfile --ignore-scripts
+docker compose up -d --wait
+cp .env.example .env
+pnpm run server
+pnpm run dev --host 127.0.0.1 --strictPort</code></pre>
+            <p>
+              В PowerShell файлы копируются командой
+              <code>Copy-Item .env.example .env</code>. Откройте
+              <code>http://127.0.0.1:5174</code>. Пока сервер запущен, команда
+              <code>pnpm run demo:data</code> может добавить пример со
+              скриншотов в пустую демобазу.
+              <a href="../etc/demo-data.ts"><code>etc/demo-data.ts</code></a>
+            </p>
+          </article>
+        </section>
+
+        <section class="chapter" id="deploy">
+          <h2>Деплой на сервер</h2>
+          <p>
+            В учебном репозитории
+            <a href="../compose.yml"><code>compose.yml</code></a> запускает
+            только PostgreSQL. Для своего сервера фронтенд собирается в
+            статические файлы, а Fastify запускается отдельным процессом. Ниже
+            пример развёртывания на одной Linux-машине с HTTPS-прокси.
+          </p>
+          <ol class="flow" aria-label="Путь запроса на сервере">
+            <li><b>Браузер</b><small>Открывает свой домен по HTTPS</small></li>
+            <li>
+              <b>nginx</b><small>Выдаёт dist и перенаправляет /api</small>
+            </li>
+            <li><b>Fastify</b><small>Слушает 127.0.0.1:3100</small></li>
+            <li>
+              <b>PostgreSQL</b><small>Хранит записи на постоянном томе</small>
+            </li>
+          </ol>
+          <article class="topic" id="release">
+            <h3>Подготовка и запуск</h3>
+            <ol class="steps">
+              <li>
+                Разместите рабочую копию на сервере и установите зависимости с
+                Node.js 24 и pnpm. <code>pnpm run build</code> создаст
+                <code>dist/</code> со страницей, ресурсами и <code>sw.js</code>.
+                <a href="../package.json"><code>package.json</code></a> ·
+                <a href="../etc/vite.config.ts"
+                  ><code>etc/vite.config.ts</code></a
+                >
+              </li>
+              <li>
+                Подготовьте PostgreSQL с постоянным хранилищем. Если используете
+                Compose из этого репозитория для первого запуска, задайте
+                собственный пароль БД и тот же пароль в
+                <code>DATABASE_URL</code>. В серверном <code>.env</code> задайте
+                <code>NODE_ENV=production</code>, отдельные
+                <code>APP_PASSWORD</code> и <code>AUTH_SECRET</code> и адрес БД.
+                <a href="../src/server/config.ts"
+                  ><code>src/server/config.ts</code></a
+                >
+              </li>
+              <li>
+                Запустите <code>pnpm run server</code> из корня репозитория
+                через менеджер процессов, например systemd. Сервер сам создаёт
+                нужные таблицы и слушает локальный адрес. Если внешние
+                интеграции не нужны, используйте выключенные флаги из
+                демо-шаблона.
+                <a href="../.env.example"><code>.env.example</code></a> ·
+                <a href="../src/server/index.ts"
+                  ><code>src/server/index.ts</code></a
+                >
+                ·
+                <a href="../src/server/server.ts"
+                  ><code>src/server/server.ts</code></a
+                >
+              </li>
+              <li>
+                Настройте HTTPS на своём домене и используйте nginx для раздачи
+                <code>dist/</code> и пересылки <code>/api</code> в Fastify.
+                Возврат <code>index.html</code> для адресов страниц позволяет
+                открыть ссылку на задачу или календарь напрямую.
+              </li>
+            </ol>
+            <p>
+              Пример строк для HTTPS-блока nginx, если проект расположен в
+              <code>/srv/task-tracker-course</code>.
+            </p>
+            <pre><code>root /srv/task-tracker-course/dist;
+
+location /api/ {
+    proxy_pass http://127.0.0.1:3100;
+}
+
+location = /sw.js {
+    add_header Cache-Control "no-cache";
+}
+
+location / {
+    try_files $uri $uri/ /index.html;
+}</code></pre>
+          </article>
+          <article class="topic" id="deployment-storage">
+            <h3>Проверка и обновление</h3>
+            <p>
+              Проверьте <code>/api/ready</code> сначала через локальный Fastify,
+              затем через HTTPS-домен. Этот адрес проверяет связь с PostgreSQL.
+              После этого войдите через браузер и откройте проект или календарь
+              по прямой ссылке.
+              <a href="../src/server/health.ts"
+                ><code>src/server/health.ts</code></a
+              >
+              ·
+              <a href="../src/server/server.ts"
+                ><code>src/server/server.ts</code></a
+              >
+            </p>
+            <p>
+              При обновлении checkout пересоберите <code>dist/</code> и
+              перезапустите Fastify. Постоянные данные остаются в PostgreSQL.
+              Если включена обработка выпусков, аудио и обложки хранятся
+              отдельно в <code>LISTEN_DIR</code>. В резервную копию включают и
+              базу, и этот каталог.
+              <a href="../compose.yml"><code>compose.yml</code></a> ·
+              <a href="../src/server/listen/files.ts"
+                ><code>src/server/listen/files.ts</code></a
+              >
+            </p>
+          </article>
+        </section>
+
+        <section class="chapter" id="catalog">
+          <h2>Все файлы по папкам</h2>
+          <p>
+            Описан каждый файл репозитория — всего 354. В каталоге есть
+            исходники, тесты, стили, настройки и скриншоты. Локальное окружение,
+            зависимости и результаты сборки в него не входят.
+          </p>
+          <div class="search" id="file-search" hidden="">
+            <label for="query">Поиск по файлам</label>
+            <input
+              id="query"
+              type="search"
+              placeholder="Например, task-plan или дневник"
+              autocomplete="off"
+              aria-describedby="search-status"
+            />
+            <p id="search-status" role="status">
+              Введите часть пути или слова из описания.
+            </p>
+          </div>
+
+          <article class="catalog-group">
+            <h3>Сборка и документация</h3>
+            <details id="folder-root" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><strong>Корень репозитория</strong
+                  ><span
+                    >Точки входа, запуск базы, конфигурация проекта и
+                    README.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >10</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path=".env.example">
+                  <a href="../.env.example"><code>.env.example</code></a>
+                  <p>
+                    Даёт параметры подключения к локальной демобазе, пароль
+                    входа и переключатели фоновых процессов.
+                  </p>
+                </li>
+                <li data-path=".gitattributes">
+                  <a href="../.gitattributes"><code>.gitattributes</code></a>
+                  <p>
+                    Задаёт правила нормализации текстовых файлов при работе с
+                    Git.
+                  </p>
+                </li>
+                <li data-path=".gitignore">
+                  <a href="../.gitignore"><code>.gitignore</code></a>
+                  <p>
+                    Исключает окружение с секретами, зависимости, результат
+                    сборки и временные файлы.
+                  </p>
+                </li>
+                <li data-path="compose.yml">
+                  <a href="../compose.yml"><code>compose.yml</code></a>
+                  <p>
+                    Запускает PostgreSQL 17 для демо на локальном порту 5437 и
+                    сохраняет данные в именованный том.
+                  </p>
+                </li>
+                <li data-path="global.d.ts">
+                  <a href="../global.d.ts"><code>global.d.ts</code></a>
+                  <p>
+                    Объявляет тип импорта SCSS-модулей и дополняет типы
+                    окружения Vite.
+                  </p>
+                </li>
+                <li data-path="index.html">
+                  <a href="../index.html"><code>index.html</code></a>
+                  <p>
+                    HTML-оболочка браузерного приложения: метаданные PWA,
+                    контейнер React и загрузка <code>src/main.tsx</code>.
+                  </p>
+                </li>
+                <li data-path="package.json">
+                  <a href="../package.json"><code>package.json</code></a>
+                  <p>
+                    Описывает Node, pnpm, зависимости и команды запуска, сборки,
+                    проверок и наполнения демо.
+                  </p>
+                </li>
+                <li data-path="pnpm-lock.yaml">
+                  <a href="../pnpm-lock.yaml"><code>pnpm-lock.yaml</code></a>
+                  <p>
+                    Фиксирует точные версии зависимостей этого репозитория для
+                    повторяемой установки.
+                  </p>
+                </li>
+                <li data-path="README.md">
+                  <a href="../README.md"><code>README.md</code></a>
+                  <p>
+                    Знакомит с возможностями трекера по скриншотам, показывает
+                    локальный запуск и команды проверки.
+                  </p>
+                </li>
+                <li data-path="tsconfig.json">
+                  <a href="../tsconfig.json"><code>tsconfig.json</code></a>
+                  <p>
+                    Настраивает строгую проверку TypeScript для кода приложения
+                    и служебных скриптов.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-docs" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>docs/</code
+                  ><span>Справочник по исходникам проекта.</span></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >1</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="docs/guide.html">
+                  <a href="#top"><code>guide.html</code></a>
+                  <p>
+                    Этот учебный справочник по устройству, файлам и
+                    развёртыванию приложения.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-docs-screenshots" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>docs/screenshots/</code
+                  ><span
+                    >Иллюстрации работающего демо, на которые ссылается
+                    README.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >5</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="docs/screenshots/01-project.png">
+                  <a href="screenshots/01-project.png"
+                    ><code>01-project.png</code></a
+                  >
+                  <p>
+                    Пример проекта студии с недельным планом и задачами без
+                    срока.
+                  </p>
+                </li>
+                <li data-path="docs/screenshots/02-task.png">
+                  <a href="screenshots/02-task.png"><code>02-task.png</code></a>
+                  <p>
+                    Пример карточки задачи с датой, статусом и комментарием.
+                  </p>
+                </li>
+                <li data-path="docs/screenshots/03-calendar.png">
+                  <a href="screenshots/03-calendar.png"
+                    ><code>03-calendar.png</code></a
+                  >
+                  <p>
+                    Пример календарной недели с задачами, встречей и ежедневной
+                    рутиной.
+                  </p>
+                </li>
+                <li data-path="docs/screenshots/04-reports.png">
+                  <a href="screenshots/04-reports.png"
+                    ><code>04-reports.png</code></a
+                  >
+                  <p>
+                    Пример числового отчёта, сравнивающего план недели и
+                    завершения.
+                  </p>
+                </li>
+                <li data-path="docs/screenshots/05-journal.png">
+                  <a href="screenshots/05-journal.png"
+                    ><code>05-journal.png</code></a
+                  >
+                  <p>Пример записи дневника по итогам работы над сайтом.</p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-etc" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>etc/</code
+                  ><span
+                    >Сборка Vite и подготовка демонстрационных данных.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >2</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="etc/demo-data.ts">
+                  <a href="../etc/demo-data.ts"><code>demo-data.ts</code></a>
+                  <p>
+                    Через обычные запросы API заполняет пустую демобазу примером
+                    из README.
+                  </p>
+                </li>
+                <li data-path="etc/vite.config.ts">
+                  <a href="../etc/vite.config.ts"
+                    ><code>vite.config.ts</code></a
+                  >
+                  <p>
+                    Собирает React и SCSS, проксирует API локально и вторым
+                    проходом выпускает версионированный <code>sw.js</code>.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-static" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>static/</code
+                  ><span
+                    >Иконки и манифест устанавливаемого приложения. Vite
+                    копирует их в сборку.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >5</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="static/apple-touch-icon.png">
+                  <a href="../static/apple-touch-icon.png"
+                    ><code>apple-touch-icon.png</code></a
+                  >
+                  <p>Иконка ярлыка Tracker на домашнем экране Apple.</p>
+                </li>
+                <li data-path="static/icon-192.png">
+                  <a href="../static/icon-192.png"><code>icon-192.png</code></a>
+                  <p>PNG-иконка 192×192 для установки PWA.</p>
+                </li>
+                <li data-path="static/icon-512.png">
+                  <a href="../static/icon-512.png"><code>icon-512.png</code></a>
+                  <p>PNG-иконка 512×512 для установки PWA.</p>
+                </li>
+                <li data-path="static/icon-maskable-512.png">
+                  <a href="../static/icon-maskable-512.png"
+                    ><code>icon-maskable-512.png</code></a
+                  >
+                  <p>Иконка PWA с запасом поля для системных масок Android.</p>
+                </li>
+                <li data-path="static/manifest.webmanifest">
+                  <a href="../static/manifest.webmanifest"
+                    ><code>manifest.webmanifest</code></a
+                  >
+                  <p>
+                    Имя, цвета, стартовый адрес и набор иконок для установки
+                    веб-приложения.
+                  </p>
+                </li>
+              </ul>
+            </details>
+          </article>
+          <article class="catalog-group">
+            <h3>Браузер и общие правила</h3>
+            <details id="folder-src" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/</code
+                  ><span
+                    >Запуск React, маршруты, выбор состояния приложения и
+                    поддержка старых браузеров.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >5</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/app.module.scss">
+                  <a href="../src/app.module.scss"
+                    ><code>app.module.scss</code></a
+                  >
+                  <p>
+                    Стили стартовой заставки, которую видно, пока приложение
+                    определяет состояние сессии.
+                  </p>
+                </li>
+                <li data-path="src/app.tsx">
+                  <a href="../src/app.tsx"><code>app.tsx</code></a>
+                  <p>
+                    Связывает адреса со страницами, открывает вход или состояние
+                    без сети и допускает офлайн-прослушивание.
+                  </p>
+                </li>
+                <li data-path="src/compat.test.ts">
+                  <a href="../src/compat.test.ts"
+                    ><code>compat.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет поведение добавляемых браузерных методов в
+                    условиях их отсутствия.
+                  </p>
+                </li>
+                <li data-path="src/compat.ts">
+                  <a href="../src/compat.ts"><code>compat.ts</code></a>
+                  <p>
+                    Добавляет недостающие браузерные методы для старых
+                    браузеров, которые целенаправленно поддерживает сборка.
+                  </p>
+                </li>
+                <li data-path="src/main.tsx">
+                  <a href="../src/main.tsx"><code>main.tsx</code></a>
+                  <p>
+                    Подключает совместимость, общие стили, React Router и
+                    границу ошибок и монтирует приложение в HTML.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-api" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/api/</code
+                  ><span
+                    >Клиентские HTTP-операции. Здесь ищут адрес запроса, который
+                    отправил интерфейс.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >2</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/api/client.ts">
+                  <a href="../src/api/client.ts"><code>client.ts</code></a>
+                  <p>
+                    Собирает HTTP-операции основных экранов и обработку ответов
+                    и ошибок Fetch. Аудиобиблиотека использует отдельный клиент.
+                  </p>
+                </li>
+                <li data-path="src/api/listen.ts">
+                  <a href="../src/api/listen.ts"><code>listen.ts</code></a>
+                  <p>
+                    HTTP-клиент библиотеки, аудиочастей, загрузок, выводов,
+                    позиций, настроек и диктовки «Слушать».
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-domain" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/domain/</code
+                  ><span
+                    >Общие схемы данных, календарные вычисления, отчёты и
+                    повторения.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >13</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/domain/goal-report-brief.test.ts">
+                  <a href="../src/domain/goal-report-brief.test.ts"
+                    ><code>goal-report-brief.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет, как из сохранённого снимка выводятся короткие
+                    действия, даже если модельная сводка отсутствует.
+                  </p>
+                </li>
+                <li data-path="src/domain/goal-report-brief.ts">
+                  <a href="../src/domain/goal-report-brief.ts"
+                    ><code>goal-report-brief.ts</code></a
+                  >
+                  <p>
+                    Собирает резервную сводку действий из готового снимка
+                    недельного ИИ-отчёта.
+                  </p>
+                </li>
+                <li data-path="src/domain/listen.test.ts">
+                  <a href="../src/domain/listen.test.ts"
+                    ><code>listen.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет распознавание допустимых ссылок, форматы времени и
+                    расчёт частей аудио.
+                  </p>
+                </li>
+                <li data-path="src/domain/listen.ts">
+                  <a href="../src/domain/listen.ts"><code>listen.ts</code></a>
+                  <p>
+                    Общие типы выпусков, позиций, загрузок и выводов, проверка
+                    ссылок, лимиты и форматирование.
+                  </p>
+                </li>
+                <li data-path="src/domain/model.ts">
+                  <a href="../src/domain/model.ts"><code>model.ts</code></a>
+                  <p>
+                    Хранит общие схемы и типы задачи, проекта, даты, дневника,
+                    рутин, снимка и прежней отчётности.
+                  </p>
+                </li>
+                <li data-path="src/domain/numeric-report.test.ts">
+                  <a href="../src/domain/numeric-report.test.ts"
+                    ><code>numeric-report.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет числовой план и факт для разных периодов, включая
+                    задачи недели без дня.
+                  </p>
+                </li>
+                <li data-path="src/domain/numeric-report.ts">
+                  <a href="../src/domain/numeric-report.ts"
+                    ><code>numeric-report.ts</code></a
+                  >
+                  <p>
+                    Считает числовые отчёты по календарному плану и фактическим
+                    статусам задач.
+                  </p>
+                </li>
+                <li data-path="src/domain/recur.test.ts">
+                  <a href="../src/domain/recur.test.ts"
+                    ><code>recur.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет даты повторений на границах недель, месяцев и
+                    високосных лет.
+                  </p>
+                </li>
+                <li data-path="src/domain/recur.ts">
+                  <a href="../src/domain/recur.ts"><code>recur.ts</code></a>
+                  <p>
+                    Вычисляет даты повторений по дневным, недельным, месячным и
+                    годовым правилам.
+                  </p>
+                </li>
+                <li data-path="src/domain/task-plan.test.ts">
+                  <a href="../src/domain/task-plan.test.ts"
+                    ><code>task-plan.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет приоритет плановой даты и события, сохранение
+                    недели и отклонение противоречивых дат.
+                  </p>
+                </li>
+                <li data-path="src/domain/task-plan.ts">
+                  <a href="../src/domain/task-plan.ts"
+                    ><code>task-plan.ts</code></a
+                  >
+                  <p>
+                    Вычисляет плановую неделю, валидирует понедельник и
+                    согласует смену недели с выбранным днём.
+                  </p>
+                </li>
+                <li data-path="src/domain/time.test.ts">
+                  <a href="../src/domain/time.test.ts"
+                    ><code>time.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет московские границы суток, недель, месяцев и
+                    календарное форматирование.
+                  </p>
+                </li>
+                <li data-path="src/domain/time.ts">
+                  <a href="../src/domain/time.ts"><code>time.ts</code></a>
+                  <p>
+                    Работает с московским днём, границами календарных периодов и
+                    человекочитаемыми датами.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-screens" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/screens/</code
+                  ><span
+                    >Страницы и компоненты задач, проектов, календаря и
+                    дневника. Здесь же сохранены прежние экраны
+                    отчётности.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >78</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/screens/calendar-move.test.ts">
+                  <a href="../src/screens/calendar-move.test.ts"
+                    ><code>calendar-move.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет перенос совпавших дат и сохранение независимых
+                    дат, времени и факта выполнения.
+                  </p>
+                </li>
+                <li data-path="src/screens/calendar-move.ts">
+                  <a href="../src/screens/calendar-move.ts"
+                    ><code>calendar-move.ts</code></a
+                  >
+                  <p>
+                    Готовит изменение при переносе: сдвигает только календарные
+                    поля, совпавшие с исходным днём.
+                  </p>
+                </li>
+                <li data-path="src/screens/Calendar.module.scss">
+                  <a href="../src/screens/Calendar.module.scss"
+                    ><code>Calendar.module.scss</code></a
+                  >
+                  <p>
+                    Разводит элементы навигации по периодам и область календаря.
+                  </p>
+                </li>
+                <li data-path="src/screens/Calendar.tsx">
+                  <a href="../src/screens/Calendar.tsx"
+                    ><code>Calendar.tsx</code></a
+                  >
+                  <p>
+                    Разбирает режим и дату из URL, переключает периоды и
+                    собирает экраны дня, недели, месяца и года.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarBoard.module.scss">
+                  <a href="../src/screens/CalendarBoard.module.scss"
+                    ><code>CalendarBoard.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет сетку недельной доски, колонки дней и состояния
+                    размещаемых карточек.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarBoard.test.tsx">
+                  <a href="../src/screens/CalendarBoard.test.tsx"
+                    ><code>CalendarBoard.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет доску со старым снимком, состояние завершённых и
+                    отменённых задач и отображение рутин.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarBoard.tsx">
+                  <a href="../src/screens/CalendarBoard.tsx"
+                    ><code>CalendarBoard.tsx</code></a
+                  >
+                  <p>
+                    Показывает задачи на доске дней и переводит перетаскивание
+                    карточки в изменение календаря.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarDay.module.scss">
+                  <a href="../src/screens/CalendarDay.module.scss"
+                    ><code>CalendarDay.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет список задач и компоновку секций выбранного дня.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarDay.test.ts">
+                  <a href="../src/screens/CalendarDay.test.ts"
+                    ><code>CalendarDay.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет выбор единственного места задачи при разных датах
+                    плана, события и напоминания.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarDay.tsx">
+                  <a href="../src/screens/CalendarDay.tsx"
+                    ><code>CalendarDay.tsx</code></a
+                  >
+                  <p>
+                    Показывает дела и рутины на день, определяет, какие задачи
+                    относятся к выбранной дате.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarMonth.module.scss">
+                  <a href="../src/screens/CalendarMonth.module.scss"
+                    ><code>CalendarMonth.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт сетку месяца, состояния даты и визуальную плотность
+                    задач.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarMonth.tsx">
+                  <a href="../src/screens/CalendarMonth.tsx"
+                    ><code>CalendarMonth.tsx</code></a
+                  >
+                  <p>
+                    Рисует сетку месяца, отмечает загрузку дней и считает
+                    итоговые показатели периода.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarWeek.module.scss">
+                  <a href="../src/screens/CalendarWeek.module.scss"
+                    ><code>CalendarWeek.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет недельный экран и расположение его рабочих
+                    областей.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarWeek.tsx">
+                  <a href="../src/screens/CalendarWeek.tsx"
+                    ><code>CalendarWeek.tsx</code></a
+                  >
+                  <p>
+                    Собирает недельный календарь из доски и списка задач недели.
+                  </p>
+                </li>
+                <li data-path="src/screens/CalendarYear.tsx">
+                  <a href="../src/screens/CalendarYear.tsx"
+                    ><code>CalendarYear.tsx</code></a
+                  >
+                  <p>
+                    Показывает обзор года с переходами к более коротким
+                    периодам.
+                  </p>
+                </li>
+                <li data-path="src/screens/GoalReport.module.scss">
+                  <a href="../src/screens/GoalReport.module.scss"
+                    ><code>GoalReport.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет архивный отчёт: обзор, навигацию по периодам,
+                    карточки целей и взаимосвязи.
+                  </p>
+                </li>
+                <li data-path="src/screens/GoalReport.test.tsx">
+                  <a href="../src/screens/GoalReport.test.tsx"
+                    ><code>GoalReport.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет представление архивных снимков, ссылок и опорных
+                    данных недельного отчёта.
+                  </p>
+                </li>
+                <li data-path="src/screens/GoalReport.tsx">
+                  <a href="../src/screens/GoalReport.tsx"
+                    ><code>GoalReport.tsx</code></a
+                  >
+                  <p>
+                    Архивный экран сохранённого недельного анализа целей,
+                    истории снимков и предложенных связей.
+                  </p>
+                </li>
+                <li data-path="src/screens/Goals.module.scss">
+                  <a href="../src/screens/Goals.module.scss"
+                    ><code>Goals.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт оформление редактора, групп и карточек целей по
+                    периодам.
+                  </p>
+                </li>
+                <li data-path="src/screens/Goals.test.ts">
+                  <a href="../src/screens/Goals.test.ts"
+                    ><code>Goals.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет выбранный период и распределение целей для обзора.
+                  </p>
+                </li>
+                <li data-path="src/screens/Goals.tsx">
+                  <a href="../src/screens/Goals.tsx"><code>Goals.tsx</code></a>
+                  <p>
+                    Показывает цели проекта по периодам и даёт добавить или
+                    изменить цель.
+                  </p>
+                </li>
+                <li data-path="src/screens/Journal.module.scss">
+                  <a href="../src/screens/Journal.module.scss"
+                    ><code>Journal.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет форму, выдачу дневника и переключение периодов.
+                  </p>
+                </li>
+                <li data-path="src/screens/Journal.test.tsx">
+                  <a href="../src/screens/Journal.test.tsx"
+                    ><code>Journal.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет форму до загрузки записей, сортировку и фильтрацию
+                    по дню.
+                  </p>
+                </li>
+                <li data-path="src/screens/Journal.tsx">
+                  <a href="../src/screens/Journal.tsx"
+                    ><code>Journal.tsx</code></a
+                  >
+                  <p>
+                    Управляет дневником, его периодом в URL, вводом записи,
+                    сохранением черновика и списком дня.
+                  </p>
+                </li>
+                <li data-path="src/screens/Journal.ui.test.tsx">
+                  <a href="../src/screens/Journal.ui.test.tsx"
+                    ><code>Journal.ui.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет сохранение черновика при сетевой ошибке, повтор
+                    без дублей, конфликт ключа и подтверждение удаления.
+                  </p>
+                </li>
+                <li data-path="src/screens/JournalOverview.test.ts">
+                  <a href="../src/screens/JournalOverview.test.ts"
+                    ><code>JournalOverview.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет сетки недели и месяца, переход года и високосный
+                    февраль.
+                  </p>
+                </li>
+                <li data-path="src/screens/JournalOverview.tsx">
+                  <a href="../src/screens/JournalOverview.tsx"
+                    ><code>JournalOverview.tsx</code></a
+                  >
+                  <p>
+                    Показывает сводку дней и число записей за неделю или месяц с
+                    переходом к выбранной дате.
+                  </p>
+                </li>
+                <li data-path="src/screens/label.ts">
+                  <a href="../src/screens/label.ts"><code>label.ts</code></a>
+                  <p>Формирует краткую подпись диапазона спринта для экрана.</p>
+                </li>
+                <li data-path="src/screens/Login.module.scss">
+                  <a href="../src/screens/Login.module.scss"
+                    ><code>Login.module.scss</code></a
+                  >
+                  <p>
+                    Центрирует форму входа и задаёт её адаптивное оформление.
+                  </p>
+                </li>
+                <li data-path="src/screens/Login.tsx">
+                  <a href="../src/screens/Login.tsx"><code>Login.tsx</code></a>
+                  <p>Показывает форму пароля и состояния попытки входа.</p>
+                </li>
+                <li data-path="src/screens/material.ts">
+                  <a href="../src/screens/material.ts"
+                    ><code>material.ts</code></a
+                  >
+                  <p>
+                    Форматирует размер и давность материалов контекста и
+                    отбирает поддерживаемые текстовые файлы.
+                  </p>
+                </li>
+                <li data-path="src/screens/Mentor.module.scss">
+                  <a href="../src/screens/Mentor.module.scss"
+                    ><code>Mentor.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт расположение и оформление прежнего экрана ментора.
+                  </p>
+                </li>
+                <li data-path="src/screens/Mentor.tsx">
+                  <a href="../src/screens/Mentor.tsx"
+                    ><code>Mentor.tsx</code></a
+                  >
+                  <p>
+                    Архивный экран для взаимодействия с прежним ментором и его
+                    отчётами.
+                  </p>
+                </li>
+                <li data-path="src/screens/NoNetwork.module.scss">
+                  <a href="../src/screens/NoNetwork.module.scss"
+                    ><code>NoNetwork.module.scss</code></a
+                  >
+                  <p>Оформляет состояние без сети и доступные переходы.</p>
+                </li>
+                <li data-path="src/screens/NoNetwork.tsx">
+                  <a href="../src/screens/NoNetwork.tsx"
+                    ><code>NoNetwork.tsx</code></a
+                  >
+                  <p>
+                    Объясняет отсутствие данных задач без сети и даёт перейти к
+                    доступному «Слушать».
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanningBar.module.scss">
+                  <a href="../src/screens/PlanningBar.module.scss"
+                    ><code>PlanningBar.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт расположение и оформление панели действий
+                    планирования.
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanningBar.tsx">
+                  <a href="../src/screens/PlanningBar.tsx"
+                    ><code>PlanningBar.tsx</code></a
+                  >
+                  <p>
+                    Показывает текущую цель планирования и действия применения
+                    или выхода из режима.
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanningSummary.module.scss">
+                  <a href="../src/screens/PlanningSummary.module.scss"
+                    ><code>PlanningSummary.module.scss</code></a
+                  >
+                  <p>Оформляет сравнение плана и списки задач по проектам.</p>
+                </li>
+                <li data-path="src/screens/PlanningSummary.test.tsx">
+                  <a href="../src/screens/PlanningSummary.test.tsx"
+                    ><code>PlanningSummary.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет различие между неподтверждённым планом и планом,
+                    подтверждённым без задач.
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanningSummary.tsx">
+                  <a href="../src/screens/PlanningSummary.tsx"
+                    ><code>PlanningSummary.tsx</code></a
+                  >
+                  <p>
+                    Сравнивает изменения недельного плана с исходным
+                    подтверждённым списком.
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanTally.module.scss">
+                  <a href="../src/screens/PlanTally.module.scss"
+                    ><code>PlanTally.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет компактную сводку изменений задач и длительности
+                    плана.
+                  </p>
+                </li>
+                <li data-path="src/screens/PlanTally.tsx">
+                  <a href="../src/screens/PlanTally.tsx"
+                    ><code>PlanTally.tsx</code></a
+                  >
+                  <p>
+                    Сводит число и длительность задач, добавленных или убранных
+                    при составлении плана.
+                  </p>
+                </li>
+                <li data-path="src/screens/Project.module.scss">
+                  <a href="../src/screens/Project.module.scss"
+                    ><code>Project.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет заголовок проекта, недельные списки задач, разделы
+                    контекста и архива.
+                  </p>
+                </li>
+                <li data-path="src/screens/Project.test.ts">
+                  <a href="../src/screens/Project.test.ts"
+                    ><code>Project.test.ts</code></a
+                  >
+                  <p>Проверяет отбор и порядок завершённых задач в проекте.</p>
+                </li>
+                <li data-path="src/screens/Project.tsx">
+                  <a href="../src/screens/Project.tsx"
+                    ><code>Project.tsx</code></a
+                  >
+                  <p>
+                    Открывает один проект с задачами, целями, контекстом,
+                    регулярными правилами и закрытыми задачами.
+                  </p>
+                </li>
+                <li data-path="src/screens/Project.ui.test.tsx">
+                  <a href="../src/screens/Project.ui.test.tsx"
+                    ><code>Project.ui.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет выбор календарных недель проекта, задачи без срока
+                    и редактирование цели и материалов.
+                  </p>
+                </li>
+                <li data-path="src/screens/ProjectContext.module.scss">
+                  <a href="../src/screens/ProjectContext.module.scss"
+                    ><code>ProjectContext.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет карточки материалов, область загрузки и сводку
+                    контекста.
+                  </p>
+                </li>
+                <li data-path="src/screens/ProjectContext.test.ts">
+                  <a href="../src/screens/ProjectContext.test.ts"
+                    ><code>ProjectContext.test.ts</code></a
+                  >
+                  <p>Проверяет подписи объёма и сводку по файлам и таблицам.</p>
+                </li>
+                <li data-path="src/screens/ProjectContext.tsx">
+                  <a href="../src/screens/ProjectContext.tsx"
+                    ><code>ProjectContext.tsx</code></a
+                  >
+                  <p>
+                    Показывает материалы проекта и принимает файлы или ссылки на
+                    таблицы, в том числе перетаскиванием.
+                  </p>
+                </li>
+                <li data-path="src/screens/Projects.module.scss">
+                  <a href="../src/screens/Projects.module.scss"
+                    ><code>Projects.module.scss</code></a
+                  >
+                  <p>
+                    Раскладывает карточки проектов и элементы планового обзора.
+                  </p>
+                </li>
+                <li data-path="src/screens/Projects.test.tsx">
+                  <a href="../src/screens/Projects.test.tsx"
+                    ><code>Projects.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет карточки проектов с реальными задачами недели и
+                    корректный вид пустого проекта.
+                  </p>
+                </li>
+                <li data-path="src/screens/Projects.tsx">
+                  <a href="../src/screens/Projects.tsx"
+                    ><code>Projects.tsx</code></a
+                  >
+                  <p>
+                    Показывает список проектов, создаёт проект и открывает
+                    выбранный.
+                  </p>
+                </li>
+                <li data-path="src/screens/QuickAdd.module.scss">
+                  <a href="../src/screens/QuickAdd.module.scss"
+                    ><code>QuickAdd.module.scss</code></a
+                  >
+                  <p>Оформляет компактную строку быстрого создания задачи.</p>
+                </li>
+                <li data-path="src/screens/QuickAdd.tsx">
+                  <a href="../src/screens/QuickAdd.tsx"
+                    ><code>QuickAdd.tsx</code></a
+                  >
+                  <p>
+                    Компактная форма для быстрого создания задачи в текущем
+                    месте интерфейса.
+                  </p>
+                </li>
+                <li data-path="src/screens/RecordLink.module.scss">
+                  <a href="../src/screens/RecordLink.module.scss"
+                    ><code>RecordLink.module.scss</code></a
+                  >
+                  <p>Оформляет экран отдельной записи, открытой по ссылке.</p>
+                </li>
+                <li data-path="src/screens/RecordLink.test.tsx">
+                  <a href="../src/screens/RecordLink.test.tsx"
+                    ><code>RecordLink.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет переход по постоянному адресу и представление
+                    пропавшей записи.
+                  </p>
+                </li>
+                <li data-path="src/screens/RecordLink.tsx">
+                  <a href="../src/screens/RecordLink.tsx"
+                    ><code>RecordLink.tsx</code></a
+                  >
+                  <p>
+                    Открывает конкретную задачу, запись дневника или запись лога
+                    по прямому URL.
+                  </p>
+                </li>
+                <li data-path="src/screens/ReportCard.module.scss">
+                  <a href="../src/screens/ReportCard.module.scss"
+                    ><code>ReportCard.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет архивную карточку с текстом и показателями отчёта.
+                  </p>
+                </li>
+                <li data-path="src/screens/ReportCard.tsx">
+                  <a href="../src/screens/ReportCard.tsx"
+                    ><code>ReportCard.tsx</code></a
+                  >
+                  <p>
+                    Архивные карточка отчёта ментора и управление кнопкой его
+                    генерации.
+                  </p>
+                </li>
+                <li data-path="src/screens/Reports.module.scss">
+                  <a href="../src/screens/Reports.module.scss"
+                    ><code>Reports.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет показатели, выбор периода и визуальные блоки
+                    числовых отчётов.
+                  </p>
+                </li>
+                <li data-path="src/screens/Reports.test.tsx">
+                  <a href="../src/screens/Reports.test.tsx"
+                    ><code>Reports.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет подсчёт завершений по московским дням, границы
+                    периода и високосный месяц.
+                  </p>
+                </li>
+                <li data-path="src/screens/Reports.tsx">
+                  <a href="../src/screens/Reports.tsx"
+                    ><code>Reports.tsx</code></a
+                  >
+                  <p>
+                    Показывает числовые отчёты по дням, неделям и месяцам и
+                    сводку завершений.
+                  </p>
+                </li>
+                <li data-path="src/screens/RoutineDay.module.scss">
+                  <a href="../src/screens/RoutineDay.module.scss"
+                    ><code>RoutineDay.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет плашки рутин и состояние их ежедневных отметок.
+                  </p>
+                </li>
+                <li data-path="src/screens/RoutineDay.test.tsx">
+                  <a href="../src/screens/RoutineDay.test.tsx"
+                    ><code>RoutineDay.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет видимость рутин, отметку за конкретный день и
+                    защиту от повторного клика.
+                  </p>
+                </li>
+                <li data-path="src/screens/RoutineDay.tsx">
+                  <a href="../src/screens/RoutineDay.tsx"
+                    ><code>RoutineDay.tsx</code></a
+                  >
+                  <p>
+                    Рисует ежедневные рутины и переключает отметки выбранной
+                    даты.
+                  </p>
+                </li>
+                <li data-path="src/screens/Settings.module.scss">
+                  <a href="../src/screens/Settings.module.scss"
+                    ><code>Settings.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет строки параметров, заголовки и вложенные области
+                    настроек.
+                  </p>
+                </li>
+                <li data-path="src/screens/Settings.tsx">
+                  <a href="../src/screens/Settings.tsx"
+                    ><code>Settings.tsx</code></a
+                  >
+                  <p>
+                    Показывает действующие настройки, в том числе заметку
+                    владельца, планирование и обновление приложения.
+                  </p>
+                </li>
+                <li data-path="src/screens/SettingsLegacy.tsx">
+                  <a href="../src/screens/SettingsLegacy.tsx"
+                    ><code>SettingsLegacy.tsx</code></a
+                  >
+                  <p>
+                    Сохраняет прежние вкладки настроек, включая редактирование
+                    подсказок и контекста.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskCard.module.scss">
+                  <a href="../src/screens/TaskCard.module.scss"
+                    ><code>TaskCard.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет поля, секции плана и действия в редакторе задачи.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskCard.test.tsx">
+                  <a href="../src/screens/TaskCard.test.tsx"
+                    ><code>TaskCard.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет назначение недели без дня и явный выбор даты при
+                    переносе задачи.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskCard.tsx">
+                  <a href="../src/screens/TaskCard.tsx"
+                    ><code>TaskCard.tsx</code></a
+                  >
+                  <p>
+                    Форма редактирования задачи: проект, статус, план, время,
+                    событие и напоминание.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskLog.module.scss">
+                  <a href="../src/screens/TaskLog.module.scss"
+                    ><code>TaskLog.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет ленту истории задачи, редактор текста и действия
+                    записи.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskLog.tsx">
+                  <a href="../src/screens/TaskLog.tsx"
+                    ><code>TaskLog.tsx</code></a
+                  >
+                  <p>
+                    Показывает, добавляет и редактирует записи о ходе выполнения
+                    задачи.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskRow.module.scss">
+                  <a href="../src/screens/TaskRow.module.scss"
+                    ><code>TaskRow.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет компактную задачу, её отметки, выбор и различия
+                    статусов.
+                  </p>
+                </li>
+                <li data-path="src/screens/TaskRow.tsx">
+                  <a href="../src/screens/TaskRow.tsx"
+                    ><code>TaskRow.tsx</code></a
+                  >
+                  <p>
+                    Компактная карточка задачи с состоянием, действиями и
+                    отметками дат.
+                  </p>
+                </li>
+                <li data-path="src/screens/WeekTasks.module.scss">
+                  <a href="../src/screens/WeekTasks.module.scss"
+                    ><code>WeekTasks.module.scss</code></a
+                  >
+                  <p>Оформляет недельные группы по проектам и их показатели.</p>
+                </li>
+                <li data-path="src/screens/WeekTasks.test.ts">
+                  <a href="../src/screens/WeekTasks.test.ts"
+                    ><code>WeekTasks.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет группировку, отчётность и сохранение задачи в
+                    плановой неделе после завершения.
+                  </p>
+                </li>
+                <li data-path="src/screens/WeekTasks.tsx">
+                  <a href="../src/screens/WeekTasks.tsx"
+                    ><code>WeekTasks.tsx</code></a
+                  >
+                  <p>
+                    Группирует задачи выбранной недели по проектам и позволяет
+                    учитывать их в планировании.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-screens-listen" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/screens/listen/</code
+                  ><span
+                    >Страницы и диалоги аудиобиблиотеки, плеера и выводов.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >36</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/screens/listen/AddSheet.module.scss">
+                  <a href="../src/screens/listen/AddSheet.module.scss"
+                    ><code>AddSheet.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет способы добавления выпуска, строку ссылки и выбор
+                    файла.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/AddSheet.tsx">
+                  <a href="../src/screens/listen/AddSheet.tsx"
+                    ><code>AddSheet.tsx</code></a
+                  >
+                  <p>
+                    Форма добавления выпуска по ссылке или загрузки файла с
+                    устройства.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Confirm.module.scss">
+                  <a href="../src/screens/listen/Confirm.module.scss"
+                    ><code>Confirm.module.scss</code></a
+                  >
+                  <p>Оформляет текст и ряд действий окна подтверждения.</p>
+                </li>
+                <li data-path="src/screens/listen/Confirm.tsx">
+                  <a href="../src/screens/listen/Confirm.tsx"
+                    ><code>Confirm.tsx</code></a
+                  >
+                  <p>
+                    Окно подтверждения действий внутри раздела, например
+                    удаления записи или копии.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Cover.tsx">
+                  <a href="../src/screens/listen/Cover.tsx"
+                    ><code>Cover.tsx</code></a
+                  >
+                  <p>
+                    Рисует обложку выпуска с резервным изображением при её
+                    отсутствии.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/data.ts">
+                  <a href="../src/screens/listen/data.ts"
+                    ><code>data.ts</code></a
+                  >
+                  <p>
+                    Хуки, связывающие экраны с состоянием библиотеки, сети,
+                    выпусков и выводов.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Episode.module.scss">
+                  <a href="../src/screens/listen/Episode.module.scss"
+                    ><code>Episode.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет обложку, область плеера, органы управления и
+                    секции экрана выпуска.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Episode.tsx">
+                  <a href="../src/screens/listen/Episode.tsx"
+                    ><code>Episode.tsx</code></a
+                  >
+                  <p>
+                    Экран выпуска с обложкой, плеером, прогрессом, действиями и
+                    выводами.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/EpisodeActions.tsx">
+                  <a href="../src/screens/listen/EpisodeActions.tsx"
+                    ><code>EpisodeActions.tsx</code></a
+                  >
+                  <p>
+                    Координирует действия экрана выпуска: скачивание,
+                    переименование, удаление и повтор обработки.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/EpisodeRow.module.scss">
+                  <a href="../src/screens/listen/EpisodeRow.module.scss"
+                    ><code>EpisodeRow.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет карточку выпуска в списке, метки и визуальный
+                    прогресс.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/EpisodeRow.tsx">
+                  <a href="../src/screens/listen/EpisodeRow.tsx"
+                    ><code>EpisodeRow.tsx</code></a
+                  >
+                  <p>
+                    Одна строка выпуска в библиотеке с обложкой, статусом и
+                    прогрессом.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/EpisodeTakeaways.module.scss">
+                  <a href="../src/screens/listen/EpisodeTakeaways.module.scss"
+                    ><code>EpisodeTakeaways.module.scss</code></a
+                  >
+                  <p>Оформляет список и состояния выводов на экране выпуска.</p>
+                </li>
+                <li data-path="src/screens/listen/EpisodeTakeaways.tsx">
+                  <a href="../src/screens/listen/EpisodeTakeaways.tsx"
+                    ><code>EpisodeTakeaways.tsx</code></a
+                  >
+                  <p>Показывает выводы, привязанные к открытому выпуску.</p>
+                </li>
+                <li data-path="src/screens/listen/labels.ts">
+                  <a href="../src/screens/listen/labels.ts"
+                    ><code>labels.ts</code></a
+                  >
+                  <p>
+                    Переводит статусы выпуска в подписи и визуальные состояния.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/layer.ts">
+                  <a href="../src/screens/listen/layer.ts"
+                    ><code>layer.ts</code></a
+                  >
+                  <p>
+                    Связывает открытые панели «Слушать» с историей браузера,
+                    чтобы кнопка «Назад» закрывала панель.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Library.module.scss">
+                  <a href="../src/screens/listen/Library.module.scss"
+                    ><code>Library.module.scss</code></a
+                  >
+                  <p>Оформляет полки, подсказки и фильтры библиотеки.</p>
+                </li>
+                <li data-path="src/screens/listen/Library.tsx">
+                  <a href="../src/screens/listen/Library.tsx"
+                    ><code>Library.tsx</code></a
+                  >
+                  <p>
+                    Показывает полки библиотеки и фильтрует выпуски по
+                    выбранному режиму и запросу.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Listen.module.scss">
+                  <a href="../src/screens/listen/Listen.module.scss"
+                    ><code>Listen.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт оформление общего пространства «Слушать», его поиска
+                    и навигации.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Listen.tsx">
+                  <a href="../src/screens/listen/Listen.tsx"
+                    ><code>Listen.tsx</code></a
+                  >
+                  <p>
+                    Корневой экран раздела: переключает библиотеку, выпуск и
+                    выводы, связывает меню и поиск.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/ListenToast.module.scss">
+                  <a href="../src/screens/listen/ListenToast.module.scss"
+                    ><code>ListenToast.module.scss</code></a
+                  >
+                  <p>Оформляет плавающее уведомление и его действия.</p>
+                </li>
+                <li data-path="src/screens/listen/ListenToast.tsx">
+                  <a href="../src/screens/listen/ListenToast.tsx"
+                    ><code>ListenToast.tsx</code></a
+                  >
+                  <p>
+                    Выводит краткие уведомления о действиях и результатах
+                    синхронизации.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/memory.ts">
+                  <a href="../src/screens/listen/memory.ts"
+                    ><code>memory.ts</code></a
+                  >
+                  <p>
+                    Запоминает последний раздел, маршрут «Слушать» и позиции
+                    прокрутки.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Menu.module.scss">
+                  <a href="../src/screens/listen/Menu.module.scss"
+                    ><code>Menu.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет группы действий и служебные сведения в меню
+                    «Слушать».
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Menu.tsx">
+                  <a href="../src/screens/listen/Menu.tsx"
+                    ><code>Menu.tsx</code></a
+                  >
+                  <p>Меню действий и настроек раздела «Слушать».</p>
+                </li>
+                <li data-path="src/screens/listen/Rename.module.scss">
+                  <a href="../src/screens/listen/Rename.module.scss"
+                    ><code>Rename.module.scss</code></a
+                  >
+                  <p>Оформляет поле имени и кнопки переименования.</p>
+                </li>
+                <li data-path="src/screens/listen/Rename.tsx">
+                  <a href="../src/screens/listen/Rename.tsx"
+                    ><code>Rename.tsx</code></a
+                  >
+                  <p>Открывает форму изменения названия выпуска.</p>
+                </li>
+                <li data-path="src/screens/listen/Scrubber.module.scss">
+                  <a href="../src/screens/listen/Scrubber.module.scss"
+                    ><code>Scrubber.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет полосу прогресса, ползунок и доступные офлайн
+                    отрезки аудио.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/Scrubber.tsx">
+                  <a href="../src/screens/listen/Scrubber.tsx"
+                    ><code>Scrubber.tsx</code></a
+                  >
+                  <p>
+                    Полоса перемотки, которая показывает текущую позицию и
+                    доступные офлайн отрезки.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/takeaway.test.ts">
+                  <a href="../src/screens/listen/takeaway.test.ts"
+                    ><code>takeaway.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет цели формы, ключи черновиков, правила таймкода и
+                    готовность вывода к сохранению.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/takeaway.ts">
+                  <a href="../src/screens/listen/takeaway.ts"
+                    ><code>takeaway.ts</code></a
+                  >
+                  <p>
+                    Правила и преобразования для формы вывода: ключ черновика,
+                    таймкод, запись и доступность сохранения.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/TakeawayFeed.module.scss">
+                  <a href="../src/screens/listen/TakeawayFeed.module.scss"
+                    ><code>TakeawayFeed.module.scss</code></a
+                  >
+                  <p>Оформляет группировку выводов в общей ленте.</p>
+                </li>
+                <li data-path="src/screens/listen/TakeawayFeed.tsx">
+                  <a href="../src/screens/listen/TakeawayFeed.tsx"
+                    ><code>TakeawayFeed.tsx</code></a
+                  >
+                  <p>
+                    Показывает ленту выводов из разных выпусков и поиск по ним.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/TakeawayItem.module.scss">
+                  <a href="../src/screens/listen/TakeawayItem.module.scss"
+                    ><code>TakeawayItem.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет карточку вывода, подписи, время и доступные
+                    действия.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/TakeawayItem.tsx">
+                  <a href="../src/screens/listen/TakeawayItem.tsx"
+                    ><code>TakeawayItem.tsx</code></a
+                  >
+                  <p>
+                    Рисует отдельный вывод и его действия, включая связанный
+                    таймкод.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/TakeawaySheet.module.scss">
+                  <a href="../src/screens/listen/TakeawaySheet.module.scss"
+                    ><code>TakeawaySheet.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет форму вывода, таймкод, индикаторы записи и
+                    действия диктовки.
+                  </p>
+                </li>
+                <li data-path="src/screens/listen/TakeawaySheet.tsx">
+                  <a href="../src/screens/listen/TakeawaySheet.tsx"
+                    ><code>TakeawaySheet.tsx</code></a
+                  >
+                  <p>
+                    Окно создания и редактирования вывода с черновиком,
+                    таймкодом и голосовой записью.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-store" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/store/</code
+                  ><span
+                    >React-состояние задач, сессии и планирования и операции,
+                    которые используют экраны.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >4</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/store/planning.test.tsx">
+                  <a href="../src/store/planning.test.tsx"
+                    ><code>planning.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет выбор задач, правила недели и применение плана из
+                    клиентского состояния.
+                  </p>
+                </li>
+                <li data-path="src/store/planning.tsx">
+                  <a href="../src/store/planning.tsx"
+                    ><code>planning.tsx</code></a
+                  >
+                  <p>
+                    Держит выбранные задачи и режим планирования между экранами
+                    и применяет набор изменений.
+                  </p>
+                </li>
+                <li data-path="src/store/store.test.ts">
+                  <a href="../src/store/store.test.ts"
+                    ><code>store.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет переход входа и обновление состояния отметки
+                    рутины.
+                  </p>
+                </li>
+                <li data-path="src/store/store.tsx">
+                  <a href="../src/store/store.tsx"><code>store.tsx</code></a>
+                  <p>
+                    Хранит сессию и снимок в React Context, связывает изменения
+                    экранов с запросами и обновляет состояние по ответу.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-ui" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/ui/</code
+                  ><span
+                    >Общие кнопки, поля, окна, навигация, иконки и правила
+                    оформления.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >51</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/ui/Button.module.scss">
+                  <a href="../src/ui/Button.module.scss"
+                    ><code>Button.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт размеры и визуальные варианты кнопок и их состояния.
+                  </p>
+                </li>
+                <li data-path="src/ui/Button.tsx">
+                  <a href="../src/ui/Button.tsx"><code>Button.tsx</code></a>
+                  <p>
+                    Общая кнопка с вариантами оформления и поддержкой загрузки
+                    или отключения.
+                  </p>
+                </li>
+                <li data-path="src/ui/Checkbox.module.scss">
+                  <a href="../src/ui/Checkbox.module.scss"
+                    ><code>Checkbox.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт форму отметки и её оформление при разных статусах.
+                  </p>
+                </li>
+                <li data-path="src/ui/Checkbox.tsx">
+                  <a href="../src/ui/Checkbox.tsx"><code>Checkbox.tsx</code></a>
+                  <p>
+                    Отметка задачи или рутины с отдельными визуальными
+                    состояниями.
+                  </p>
+                </li>
+                <li data-path="src/ui/Chip.module.scss">
+                  <a href="../src/ui/Chip.module.scss"
+                    ><code>Chip.module.scss</code></a
+                  >
+                  <p>Оформляет компактную метку и варианты её тона.</p>
+                </li>
+                <li data-path="src/ui/Chip.tsx">
+                  <a href="../src/ui/Chip.tsx"><code>Chip.tsx</code></a>
+                  <p>Компактная метка статуса или параметра интерфейса.</p>
+                </li>
+                <li data-path="src/ui/DateField.module.scss">
+                  <a href="../src/ui/DateField.module.scss"
+                    ><code>DateField.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет поле даты, всплывающий календарь, сетку и
+                    состояния дней.
+                  </p>
+                </li>
+                <li data-path="src/ui/DateField.test.tsx">
+                  <a href="../src/ui/DateField.test.tsx"
+                    ><code>DateField.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет открытие календаря и вычисление положения панели
+                    возле края окна.
+                  </p>
+                </li>
+                <li data-path="src/ui/DateField.tsx">
+                  <a href="../src/ui/DateField.tsx"
+                    ><code>DateField.tsx</code></a
+                  >
+                  <p>
+                    Поле даты с календарём и автоматическим выбором стороны
+                    всплывающей панели.
+                  </p>
+                </li>
+                <li data-path="src/ui/dismiss.ts">
+                  <a href="../src/ui/dismiss.ts"><code>dismiss.ts</code></a>
+                  <p>
+                    Общее поведение закрытия по Escape и клику снаружи с учётом
+                    полей ввода.
+                  </p>
+                </li>
+                <li data-path="src/ui/ErrorBoundary.module.scss">
+                  <a href="../src/ui/ErrorBoundary.module.scss"
+                    ><code>ErrorBoundary.module.scss</code></a
+                  >
+                  <p>Оформляет запасной экран после ошибки отрисовки.</p>
+                </li>
+                <li data-path="src/ui/ErrorBoundary.tsx">
+                  <a href="../src/ui/ErrorBoundary.tsx"
+                    ><code>ErrorBoundary.tsx</code></a
+                  >
+                  <p>
+                    Перехватывает ошибку отрисовки React и предлагает
+                    восстановить интерфейс.
+                  </p>
+                </li>
+                <li data-path="src/ui/global.scss">
+                  <a href="../src/ui/global.scss"><code>global.scss</code></a>
+                  <p>
+                    Общие правила страницы, элементов ввода, типографики и
+                    браузерных стилей.
+                  </p>
+                </li>
+                <li data-path="src/ui/icon.tsx">
+                  <a href="../src/ui/icon.tsx"><code>icon.tsx</code></a>
+                  <p>
+                    Набор рисуемых в React пиктограмм календаря, задач, плеера и
+                    команд.
+                  </p>
+                </li>
+                <li data-path="src/ui/InlineText.module.scss">
+                  <a href="../src/ui/InlineText.module.scss"
+                    ><code>InlineText.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет встроенное редактирование и выделение поля при
+                    фокусе.
+                  </p>
+                </li>
+                <li data-path="src/ui/InlineText.tsx">
+                  <a href="../src/ui/InlineText.tsx"
+                    ><code>InlineText.tsx</code></a
+                  >
+                  <p>
+                    Встроенное редактирование короткого текста в месте, где он
+                    показан.
+                  </p>
+                </li>
+                <li data-path="src/ui/Logo.module.scss">
+                  <a href="../src/ui/Logo.module.scss"
+                    ><code>Logo.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт габариты знака и сопровождающей надписи логотипа.
+                  </p>
+                </li>
+                <li data-path="src/ui/Logo.tsx">
+                  <a href="../src/ui/Logo.tsx"><code>Logo.tsx</code></a>
+                  <p>Рисует логотип Tracker с надписью или только знаком.</p>
+                </li>
+                <li data-path="src/ui/Marks.module.scss">
+                  <a href="../src/ui/Marks.module.scss"
+                    ><code>Marks.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет компактный ряд отметок с иконками и подписями.
+                  </p>
+                </li>
+                <li data-path="src/ui/Marks.tsx">
+                  <a href="../src/ui/Marks.tsx"><code>Marks.tsx</code></a>
+                  <p>
+                    Показывает ряд небольших отметок со значением, например о
+                    времени или напоминании.
+                  </p>
+                </li>
+                <li data-path="src/ui/PageHead.module.scss">
+                  <a href="../src/ui/PageHead.module.scss"
+                    ><code>PageHead.module.scss</code></a
+                  >
+                  <p>
+                    Раскладывает заголовок, сопутствующий текст и действия
+                    страницы.
+                  </p>
+                </li>
+                <li data-path="src/ui/PageHead.tsx">
+                  <a href="../src/ui/PageHead.tsx"><code>PageHead.tsx</code></a>
+                  <p>
+                    Общий заголовок страницы с местом для дополнений и действий.
+                  </p>
+                </li>
+                <li data-path="src/ui/Pick.module.scss">
+                  <a href="../src/ui/Pick.module.scss"
+                    ><code>Pick.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет поле выбора, его подпись и состояния
+                    взаимодействия.
+                  </p>
+                </li>
+                <li data-path="src/ui/Pick.tsx">
+                  <a href="../src/ui/Pick.tsx"><code>Pick.tsx</code></a>
+                  <p>
+                    Кнопка выбора из вариантов, используемая в общих формах.
+                  </p>
+                </li>
+                <li data-path="src/ui/PlanFact.module.scss">
+                  <a href="../src/ui/PlanFact.module.scss"
+                    ><code>PlanFact.module.scss</code></a
+                  >
+                  <p>Различает визуально значения плана и факта.</p>
+                </li>
+                <li data-path="src/ui/PlanFact.tsx">
+                  <a href="../src/ui/PlanFact.tsx"><code>PlanFact.tsx</code></a>
+                  <p>Показывает значения плана и факта рядом.</p>
+                </li>
+                <li data-path="src/ui/pointer.ts">
+                  <a href="../src/ui/pointer.ts"><code>pointer.ts</code></a>
+                  <p>
+                    Определяет узкий экран и грубый указатель и помогает
+                    учитывать разницу мыши и касаний.
+                  </p>
+                </li>
+                <li data-path="src/ui/Progress.module.scss">
+                  <a href="../src/ui/Progress.module.scss"
+                    ><code>Progress.module.scss</code></a
+                  >
+                  <p>Оформляет дорожку и заполненную часть полосы прогресса.</p>
+                </li>
+                <li data-path="src/ui/Progress.tsx">
+                  <a href="../src/ui/Progress.tsx"><code>Progress.tsx</code></a>
+                  <p>Общая полоса прогресса.</p>
+                </li>
+                <li data-path="src/ui/project-color.test.ts">
+                  <a href="../src/ui/project-color.test.ts"
+                    ><code>project-color.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет стабильность цветов проекта и формирование
+                    прозрачных оттенков.
+                  </p>
+                </li>
+                <li data-path="src/ui/project-color.ts">
+                  <a href="../src/ui/project-color.ts"
+                    ><code>project-color.ts</code></a
+                  >
+                  <p>
+                    Стабильно подбирает цвет проекта по идентификатору и
+                    вычисляет прозрачную подложку.
+                  </p>
+                </li>
+                <li data-path="src/ui/ProjectTag.module.scss">
+                  <a href="../src/ui/ProjectTag.module.scss"
+                    ><code>ProjectTag.module.scss</code></a
+                  >
+                  <p>Задаёт вид метки и цветной точки проекта.</p>
+                </li>
+                <li data-path="src/ui/ProjectTag.test.tsx">
+                  <a href="../src/ui/ProjectTag.test.tsx"
+                    ><code>ProjectTag.test.tsx</code></a
+                  >
+                  <p>Проверяет вывод цветных меток проектов.</p>
+                </li>
+                <li data-path="src/ui/ProjectTag.tsx">
+                  <a href="../src/ui/ProjectTag.tsx"
+                    ><code>ProjectTag.tsx</code></a
+                  >
+                  <p>Цветная метка или точка проекта для списков и карточек.</p>
+                </li>
+                <li data-path="src/ui/Section.module.scss">
+                  <a href="../src/ui/Section.module.scss"
+                    ><code>Section.module.scss</code></a
+                  >
+                  <p>Задаёт размеры и отступы общего блока с заголовком.</p>
+                </li>
+                <li data-path="src/ui/Section.tsx">
+                  <a href="../src/ui/Section.tsx"><code>Section.tsx</code></a>
+                  <p>Общее оформление секции с заголовком и содержимым.</p>
+                </li>
+                <li data-path="src/ui/Sheet.module.scss">
+                  <a href="../src/ui/Sheet.module.scss"
+                    ><code>Sheet.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет подложку, окно, его заголовок и вариант нижней
+                    панели на телефоне.
+                  </p>
+                </li>
+                <li data-path="src/ui/Sheet.test.tsx">
+                  <a href="../src/ui/Sheet.test.tsx"
+                    ><code>Sheet.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет закрытие окна и обработку пользовательских
+                    действий внутри него.
+                  </p>
+                </li>
+                <li data-path="src/ui/Sheet.tsx">
+                  <a href="../src/ui/Sheet.tsx"><code>Sheet.tsx</code></a>
+                  <p>
+                    Переиспользуемое модальное или нижнее окно с закрытием и
+                    управлением взаимодействием.
+                  </p>
+                </li>
+                <li data-path="src/ui/Shell.module.scss">
+                  <a href="../src/ui/Shell.module.scss"
+                    ><code>Shell.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт адаптивный каркас приложения, навигацию и
+                    расположение рабочих областей.
+                  </p>
+                </li>
+                <li data-path="src/ui/Shell.tsx">
+                  <a href="../src/ui/Shell.tsx"><code>Shell.tsx</code></a>
+                  <p>
+                    Общий каркас с навигацией, настройками и выходом, включая
+                    обработку ещё не отправленных изменений.
+                  </p>
+                </li>
+                <li data-path="src/ui/State.module.scss">
+                  <a href="../src/ui/State.module.scss"
+                    ><code>State.module.scss</code></a
+                  >
+                  <p>Оформляет пустые состояния, ошибки и заглушки загрузки.</p>
+                </li>
+                <li data-path="src/ui/State.tsx">
+                  <a href="../src/ui/State.tsx"><code>State.tsx</code></a>
+                  <p>
+                    Общие представления загрузки, пустого результата и ошибки.
+                  </p>
+                </li>
+                <li data-path="src/ui/theme.scss">
+                  <a href="../src/ui/theme.scss"><code>theme.scss</code></a>
+                  <p>
+                    Общие переменные цветов, размеров и других параметров
+                    интерфейса.
+                  </p>
+                </li>
+                <li data-path="src/ui/TimeField.module.scss">
+                  <a href="../src/ui/TimeField.module.scss"
+                    ><code>TimeField.module.scss</code></a
+                  >
+                  <p>
+                    Оформляет поле времени, панель вариантов и вид выбранного
+                    значения.
+                  </p>
+                </li>
+                <li data-path="src/ui/TimeField.tsx">
+                  <a href="../src/ui/TimeField.tsx"
+                    ><code>TimeField.tsx</code></a
+                  >
+                  <p>
+                    Поле времени с выбором из получасовой сетки и ручным вводом.
+                  </p>
+                </li>
+                <li data-path="src/ui/VoiceInput.test.tsx">
+                  <a href="../src/ui/VoiceInput.test.tsx"
+                    ><code>VoiceInput.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет отправку записи, сохранение её при ошибке и
+                    повторную обработку.
+                  </p>
+                </li>
+                <li data-path="src/ui/VoiceInput.tsx">
+                  <a href="../src/ui/VoiceInput.tsx"
+                    ><code>VoiceInput.tsx</code></a
+                  >
+                  <p>
+                    Компонент веб-диктовки: микрофон, отправка записи, вставка
+                    текста и повтор после ошибки.
+                  </p>
+                </li>
+                <li data-path="src/ui/WorkspaceBar.module.scss">
+                  <a href="../src/ui/WorkspaceBar.module.scss"
+                    ><code>WorkspaceBar.module.scss</code></a
+                  >
+                  <p>
+                    Задаёт компоновку панели рабочих разделов и оформление
+                    активного перехода.
+                  </p>
+                </li>
+                <li data-path="src/ui/WorkspaceBar.test.tsx">
+                  <a href="../src/ui/WorkspaceBar.test.tsx"
+                    ><code>WorkspaceBar.test.tsx</code></a
+                  >
+                  <p>
+                    Проверяет переходы между рабочими разделами и состояние
+                    панели.
+                  </p>
+                </li>
+                <li data-path="src/ui/WorkspaceBar.tsx">
+                  <a href="../src/ui/WorkspaceBar.tsx"
+                    ><code>WorkspaceBar.tsx</code></a
+                  >
+                  <p>Общая панель переходов между рабочими разделами.</p>
+                </li>
+              </ul>
+            </details>
+          </article>
+          <article class="catalog-group">
+            <h3>Сервер, база и интеграции</h3>
+            <details id="folder-src-server" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/</code
+                  ><span
+                    >Запуск Fastify, настройка, схема PostgreSQL и основные
+                    операции с данными.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >18</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/config.test.ts">
+                  <a href="../src/server/config.test.ts"
+                    ><code>config.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет разбор значений конфигурации, включая выбор
+                    прежней модели и время запуска.
+                  </p>
+                </li>
+                <li data-path="src/server/config.ts">
+                  <a href="../src/server/config.ts"><code>config.ts</code></a>
+                  <p>
+                    Читает окружение, задаёт значения по умолчанию и настройки
+                    БД, внешних интеграций и фоновых задач.
+                  </p>
+                </li>
+                <li data-path="src/server/db-task-plan.test.ts">
+                  <a href="../src/server/db-task-plan.test.ts"
+                    ><code>db-task-plan.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет, какие SQL-поля задачи меняются в зависимости от
+                    патча планирования.
+                  </p>
+                </li>
+                <li data-path="src/server/db.integration.test.ts">
+                  <a href="../src/server/db.integration.test.ts"
+                    ><code>db.integration.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет с реальным Postgres схему и операции основного
+                    хранилища, включая календарные планы и команды.
+                  </p>
+                </li>
+                <li data-path="src/server/db.ts">
+                  <a href="../src/server/db.ts"><code>db.ts</code></a>
+                  <p>
+                    Создаёт пул Postgres и базовую схему, собирает операции
+                    чтения и записи основных сущностей и преобразует строки SQL.
+                  </p>
+                </li>
+                <li data-path="src/server/health-runtime.test.ts">
+                  <a href="../src/server/health-runtime.test.ts"
+                    ><code>health-runtime.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет рабочий health-контур: запросы ядра и состояние
+                    отключённого ИИ.
+                  </p>
+                </li>
+                <li data-path="src/server/health.test.ts">
+                  <a href="../src/server/health.test.ts"
+                    ><code>health.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет формирование ответов health и readiness в
+                    зависимости от наличия связи с БД.
+                  </p>
+                </li>
+                <li data-path="src/server/health.ts">
+                  <a href="../src/server/health.ts"><code>health.ts</code></a>
+                  <p>
+                    Формирует ответы readiness и health по состоянию Postgres.
+                    Статус ИИ в рабочем контуре — <code>disabled</code>.
+                  </p>
+                </li>
+                <li data-path="src/server/index.ts">
+                  <a href="../src/server/index.ts"><code>index.ts</code></a>
+                  <p>
+                    Проверяет конфигурацию, готовит схему, запускает Fastify,
+                    планировщик и воркер и закрывает их при остановке.
+                  </p>
+                </li>
+                <li data-path="src/server/owner.ts">
+                  <a href="../src/server/owner.ts"><code>owner.ts</code></a>
+                  <p>
+                    Имя единственного владельца для персонализированных текстов
+                    архивных сценариев.
+                  </p>
+                </li>
+                <li data-path="src/server/result.ts">
+                  <a href="../src/server/result.ts"><code>result.ts</code></a>
+                  <p>
+                    Определяет общий результат с успехом или ошибкой и
+                    безопасное представление текста ошибки.
+                  </p>
+                </li>
+                <li data-path="src/server/routine.ts">
+                  <a href="../src/server/routine.ts"><code>routine.ts</code></a>
+                  <p>
+                    Читает и меняет рутины и отметки, согласуя их с привязанными
+                    старыми задачами.
+                  </p>
+                </li>
+                <li data-path="src/server/seed.test.ts">
+                  <a href="../src/server/seed.test.ts"
+                    ><code>seed.test.ts</code></a
+                  >
+                  <p>Проверяет подготовку служебных записей при запуске.</p>
+                </li>
+                <li data-path="src/server/seed.ts">
+                  <a href="../src/server/seed.ts"><code>seed.ts</code></a>
+                  <p>
+                    Подготавливает при старте служебные проекты и данные прежних
+                    ролей ментора.
+                  </p>
+                </li>
+                <li data-path="src/server/server.ts">
+                  <a href="../src/server/server.ts"><code>server.ts</code></a>
+                  <p>
+                    Собирает Fastify, ограничения запроса, обработку ошибок и
+                    полный список реально зарегистрированных маршрутов.
+                  </p>
+                </li>
+                <li data-path="src/server/task-week.test.ts">
+                  <a href="../src/server/task-week.test.ts"
+                    ><code>task-week.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет, какие даты можно однозначно перенести из старых
+                    спринтов в понедельники.
+                  </p>
+                </li>
+                <li data-path="src/server/task-week.ts">
+                  <a href="../src/server/task-week.ts"
+                    ><code>task-week.ts</code></a
+                  >
+                  <p>
+                    Переносит однозначные старые планы на календарные недели и
+                    оставляет спорные строки в представлении для разбора.
+                  </p>
+                </li>
+                <li data-path="src/server/wiki-db.ts">
+                  <a href="../src/server/wiki-db.ts"><code>wiki-db.ts</code></a>
+                  <p>
+                    Читает экспорт и версии объектов и обеспечивает
+                    транзакционную регистрацию команд Wiki.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-api" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/api/</code
+                  ><span
+                    >HTTP-обработчики для браузера и Wiki. Здесь ищут правило
+                    доступа и переход к записи.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >20</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/api/capture.ts">
+                  <a href="../src/server/api/capture.ts"
+                    ><code>capture.ts</code></a
+                  >
+                  <p>
+                    Прежние маршруты создания, подтверждения и отмены черновика
+                    намерений.
+                  </p>
+                </li>
+                <li data-path="src/server/api/context.ts">
+                  <a href="../src/server/api/context.ts"
+                    ><code>context.ts</code></a
+                  >
+                  <p>
+                    HTTP-маршруты загрузки, чтения, включения и удаления
+                    материалов проекта.
+                  </p>
+                </li>
+                <li data-path="src/server/api/goal-reports.ts">
+                  <a href="../src/server/api/goal-reports.ts"
+                    ><code>goal-reports.ts</code></a
+                  >
+                  <p>
+                    Старые маршруты доступа к снимкам целей и решениям по
+                    предложенным связям.
+                  </p>
+                </li>
+                <li data-path="src/server/api/goals.ts">
+                  <a href="../src/server/api/goals.ts"><code>goals.ts</code></a>
+                  <p>
+                    HTTP-маршруты создания, редактирования и удаления целей
+                    проекта.
+                  </p>
+                </li>
+                <li data-path="src/server/api/journal.ts">
+                  <a href="../src/server/api/journal.ts"
+                    ><code>journal.ts</code></a
+                  >
+                  <p>
+                    Читает периоды дневника, сохраняет оригинальный текст и
+                    проводит повторное создание по ключу запроса.
+                  </p>
+                </li>
+                <li data-path="src/server/api/owner.ts">
+                  <a href="../src/server/api/owner.ts"><code>owner.ts</code></a>
+                  <p>
+                    Маршруты изменения заметки и загрузки, чтения, включения и
+                    удаления файлов владельца.
+                  </p>
+                </li>
+                <li data-path="src/server/api/projects.ts">
+                  <a href="../src/server/api/projects.ts"
+                    ><code>projects.ts</code></a
+                  >
+                  <p>Маршруты создания, изменения и удаления проектов.</p>
+                </li>
+                <li data-path="src/server/api/prompts.ts">
+                  <a href="../src/server/api/prompts.ts"
+                    ><code>prompts.ts</code></a
+                  >
+                  <p>
+                    Старые маршруты чтения, правки и сброса подсказок модели.
+                  </p>
+                </li>
+                <li data-path="src/server/api/recurrences.ts">
+                  <a href="../src/server/api/recurrences.ts"
+                    ><code>recurrences.ts</code></a
+                  >
+                  <p>
+                    Принимает команды работы с повторениями и передаёт их
+                    прикладному слою.
+                  </p>
+                </li>
+                <li data-path="src/server/api/reports.ts">
+                  <a href="../src/server/api/reports.ts"
+                    ><code>reports.ts</code></a
+                  >
+                  <p>Старые маршруты чтения и генерации отчётов ментора.</p>
+                </li>
+                <li data-path="src/server/api/roles.ts">
+                  <a href="../src/server/api/roles.ts"><code>roles.ts</code></a>
+                  <p>Старые маршруты управления ролями ментора.</p>
+                </li>
+                <li data-path="src/server/api/routes.test.ts">
+                  <a href="../src/server/api/routes.test.ts"
+                    ><code>routes.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет Fastify-маршруты, ошибки тела, авторизацию,
+                    операции задач и дневника и ответы health.
+                  </p>
+                </li>
+                <li data-path="src/server/api/routines.test.ts">
+                  <a href="../src/server/api/routines.test.ts"
+                    ><code>routines.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет контракт рутин: авторизацию, входные данные,
+                    состояния и отметки по датам.
+                  </p>
+                </li>
+                <li data-path="src/server/api/routines.ts">
+                  <a href="../src/server/api/routines.ts"
+                    ><code>routines.ts</code></a
+                  >
+                  <p>
+                    Маршруты работы с рутинами и отметками за конкретные дни.
+                  </p>
+                </li>
+                <li data-path="src/server/api/snapshot.ts">
+                  <a href="../src/server/api/snapshot.ts"
+                    ><code>snapshot.ts</code></a
+                  >
+                  <p>
+                    Собирает один JSON-снимок для задач, проектов, календаря и
+                    связанных экранов.
+                  </p>
+                </li>
+                <li data-path="src/server/api/sprints.ts">
+                  <a href="../src/server/api/sprints.ts"
+                    ><code>sprints.ts</code></a
+                  >
+                  <p>Маршруты работы со спринтами проекта.</p>
+                </li>
+                <li data-path="src/server/api/tasks.ts">
+                  <a href="../src/server/api/tasks.ts"><code>tasks.ts</code></a>
+                  <p>
+                    Проверяет доступ и входные поля при работе с задачами и
+                    логами и вызывает операции хранилища.
+                  </p>
+                </li>
+                <li data-path="src/server/api/voice.ts">
+                  <a href="../src/server/api/voice.ts"><code>voice.ts</code></a>
+                  <p>
+                    Принимает аудио, вызывает распознавание и возвращает текст
+                    или понятное состояние ошибки.
+                  </p>
+                </li>
+                <li data-path="src/server/api/wiki.test.ts">
+                  <a href="../src/server/api/wiki.test.ts"
+                    ><code>wiki.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет доступ к Wiki, параметры экспорта, версии и
+                    условия выполнения команд.
+                  </p>
+                </li>
+                <li data-path="src/server/api/wiki.ts">
+                  <a href="../src/server/api/wiki.ts"><code>wiki.ts</code></a>
+                  <p>
+                    Регистрирует экспорт, версии и недельные планы и
+                    перехватывает записывающие команды Wiki для проверки версии
+                    и повтора.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-auth" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/auth/</code
+                  ><span
+                    >Вход, сессия, подпись cookie и проверка прав запроса.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >3</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/auth/guard.ts">
+                  <a href="../src/server/auth/guard.ts"
+                    ><code>guard.ts</code></a
+                  >
+                  <p>
+                    Проверяет cookie и токен Wiki, обновляет срок веб-сессии и
+                    определяет ошибки доступа.
+                  </p>
+                </li>
+                <li data-path="src/server/auth/routes.ts">
+                  <a href="../src/server/auth/routes.ts"
+                    ><code>routes.ts</code></a
+                  >
+                  <p>
+                    Проверяет пароль на входе, отдаёт статус сессии и удаляет
+                    cookie при выходе.
+                  </p>
+                </li>
+                <li data-path="src/server/auth/session.ts">
+                  <a href="../src/server/auth/session.ts"
+                    ><code>session.ts</code></a
+                  >
+                  <p>
+                    Подписывает и проверяет токен сессии, задаёт срок и
+                    параметры cookie.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-context" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/context/</code
+                  ><span
+                    >Чтение входящих материалов проекта из файла или Google
+                    Sheets.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >2</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/context/ingest.test.ts">
+                  <a href="../src/server/context/ingest.test.ts"
+                    ><code>ingest.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет чтение и ограничения входных материалов проекта,
+                    включая обработку ошибок.
+                  </p>
+                </li>
+                <li data-path="src/server/context/ingest.ts">
+                  <a href="../src/server/context/ingest.ts"
+                    ><code>ingest.ts</code></a
+                  >
+                  <p>
+                    Принимает текстовый материал или извлекает данные
+                    Google-таблицы для контекста проекта.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-google" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/google/</code
+                  ><span
+                    >Авторизованное чтение таблиц, обработка CRM и форматов
+                    календарных данных.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >10</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/google/auth.test.ts">
+                  <a href="../src/server/google/auth.test.ts"
+                    ><code>auth.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет загрузку сервисного аккаунта и поведение
+                    авторизации Google.
+                  </p>
+                </li>
+                <li data-path="src/server/google/auth.ts">
+                  <a href="../src/server/google/auth.ts"
+                    ><code>auth.ts</code></a
+                  >
+                  <p>
+                    Читает ключ сервисного аккаунта, получает временный токен и
+                    выполняет авторизованные запросы к Google.
+                  </p>
+                </li>
+                <li data-path="src/server/google/crm.test.ts">
+                  <a href="../src/server/google/crm.test.ts"
+                    ><code>crm.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет нормализацию контактов, дат рождения и поиск
+                    следующего дня рождения.
+                  </p>
+                </li>
+                <li data-path="src/server/google/crm.ts">
+                  <a href="../src/server/google/crm.ts"><code>crm.ts</code></a>
+                  <p>
+                    Импортирует контакты из CRM, нормализует даты и создаёт
+                    правила напоминаний о днях рождения.
+                  </p>
+                </li>
+                <li data-path="src/server/google/finance.test.ts">
+                  <a href="../src/server/google/finance.test.ts"
+                    ><code>finance.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет разбор сумм, месяцев и итогов финансовых таблиц.
+                  </p>
+                </li>
+                <li data-path="src/server/google/finance.ts">
+                  <a href="../src/server/google/finance.ts"
+                    ><code>finance.ts</code></a
+                  >
+                  <p>
+                    Разбирает финансовые таблицы в операции и агрегирует суммы
+                    по заданному периоду.
+                  </p>
+                </li>
+                <li data-path="src/server/google/month.ts">
+                  <a href="../src/server/google/month.ts"
+                    ><code>month.ts</code></a
+                  >
+                  <p>
+                    Узнаёт номер месяца по текстовому названию и определяет
+                    длину месяца.
+                  </p>
+                </li>
+                <li data-path="src/server/google/sheets.test.ts">
+                  <a href="../src/server/google/sheets.test.ts"
+                    ><code>sheets.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет извлечение ID таблицы, вкладки и построение
+                    диапазонов A1.
+                  </p>
+                </li>
+                <li data-path="src/server/google/sheets.ts">
+                  <a href="../src/server/google/sheets.ts"
+                    ><code>sheets.ts</code></a
+                  >
+                  <p>
+                    Читает ячейки и метаданные вкладок Google Sheets, разбирает
+                    ссылки и диапазоны.
+                  </p>
+                </li>
+                <li data-path="src/server/google/sync.ts">
+                  <a href="../src/server/google/sync.ts"
+                    ><code>sync.ts</code></a
+                  >
+                  <p>
+                    Запускает синхронизацию CRM и обновляет сохранённые
+                    материалы Google-таблиц.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-mcp" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/mcp/</code
+                  ><span
+                    >Подключение MCP и каталог инструментов для чтения и записи
+                    Tracker.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >3</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/mcp/catalog.ts">
+                  <a href="../src/server/mcp/catalog.ts"
+                    ><code>catalog.ts</code></a
+                  >
+                  <p>
+                    Описывает инструменты MCP, их схемы и преобразование вызовов
+                    в запросы к действующим API-маршрутам.
+                  </p>
+                </li>
+                <li data-path="src/server/mcp/server.test.ts">
+                  <a href="../src/server/mcp/server.test.ts"
+                    ><code>server.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет Bearer, транспорт MCP и преобразование
+                    инструментов в запросы HTTP.
+                  </p>
+                </li>
+                <li data-path="src/server/mcp/server.ts">
+                  <a href="../src/server/mcp/server.ts"
+                    ><code>server.ts</code></a
+                  >
+                  <p>
+                    Подключает транспорт MCP на <code>/api/mcp</code>, проверяет
+                    Bearer и передаёт инструменты в Fastify.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-schedule" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/schedule/</code
+                  ><span
+                    >Активная синхронизация и повторения, а также сохранённые
+                    задания старой рассылки.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >6</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/schedule/clock-runtime.test.ts">
+                  <a href="../src/server/schedule/clock-runtime.test.ts"
+                    ><code>clock-runtime.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет, что рабочий планировщик запускает синхронизацию
+                    Google и повторения и пропускает старые задания.
+                  </p>
+                </li>
+                <li data-path="src/server/schedule/clock.test.ts">
+                  <a href="../src/server/schedule/clock.test.ts"
+                    ><code>clock.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет расчёт слотов прежнего расписания отчётов и
+                    напоминаний по московскому времени.
+                  </p>
+                </li>
+                <li data-path="src/server/schedule/clock.ts">
+                  <a href="../src/server/schedule/clock.ts"
+                    ><code>clock.ts</code></a
+                  >
+                  <p>
+                    Считает московское расписание. Рабочий запуск вызывает
+                    Google и повторения, а расчёт прежних слотов сохранён.
+                  </p>
+                </li>
+                <li data-path="src/server/schedule/jobs.ts">
+                  <a href="../src/server/schedule/jobs.ts"
+                    ><code>jobs.ts</code></a
+                  >
+                  <p>
+                    Содержит рабочие операции Google и повторений, а также
+                    оставшиеся функции старой рассылки.
+                  </p>
+                </li>
+                <li data-path="src/server/schedule/recurrence.ts">
+                  <a href="../src/server/schedule/recurrence.ts"
+                    ><code>recurrence.ts</code></a
+                  >
+                  <p>
+                    Превращает даты из правил в обычные задачи на горизонт
+                    вперёд и учитывает уже существующие вхождения.
+                  </p>
+                </li>
+                <li
+                  data-path="src/server/schedule/reminders.integration.test.ts"
+                >
+                  <a href="../src/server/schedule/reminders.integration.test.ts"
+                    ><code>reminders.integration.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет на Postgres регистрацию, ответы и предотвращение
+                    повторной отправки старых напоминаний.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-voice" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/voice/</code
+                  ><span
+                    >Определение длительности и отправка речи в Groq или
+                    Deepgram.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >5</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/voice/deepgram.test.ts">
+                  <a href="../src/server/voice/deepgram.test.ts"
+                    ><code>deepgram.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет выбор провайдера по длине речи, запасной маршрут и
+                    статусы распознавания.
+                  </p>
+                </li>
+                <li data-path="src/server/voice/deepgram.ts">
+                  <a href="../src/server/voice/deepgram.ts"
+                    ><code>deepgram.ts</code></a
+                  >
+                  <p>
+                    Маршрутизирует диктовку по длительности и выбирает Groq или
+                    Deepgram; Deepgram служит запасным маршрутом для короткой
+                    речи.
+                  </p>
+                </li>
+                <li data-path="src/server/voice/duration.test.ts">
+                  <a href="../src/server/voice/duration.test.ts"
+                    ><code>duration.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет обработку результата ffprobe, включая ошибочные и
+                    неполные данные о длительности.
+                  </p>
+                </li>
+                <li data-path="src/server/voice/duration.ts">
+                  <a href="../src/server/voice/duration.ts"
+                    ><code>duration.ts</code></a
+                  >
+                  <p>
+                    Определяет длительность файла через ffprobe и разбирает
+                    результат его работы.
+                  </p>
+                </li>
+                <li data-path="src/server/voice/groq.ts">
+                  <a href="../src/server/voice/groq.ts"><code>groq.ts</code></a>
+                  <p>
+                    Выполняет запрос к Whisper в Groq и возвращает текст или
+                    ошибку провайдера.
+                  </p>
+                </li>
+              </ul>
+            </details>
+          </article>
+          <article class="catalog-group">
+            <h3>Аудио и работа без сети</h3>
+            <details id="folder-src-listen" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/listen/</code
+                  ><span
+                    >Клиентское ядро аудио, IndexedDB, загрузки, плеер, диктовка
+                    и синхронизация.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >19</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/listen/audio-cache.ts">
+                  <a href="../src/listen/audio-cache.ts"
+                    ><code>audio-cache.ts</code></a
+                  >
+                  <p>
+                    Определяет ключи Cache Storage для обложек и аудиочастей и
+                    переводит номера частей в интервалы байтов.
+                  </p>
+                </li>
+                <li data-path="src/listen/chunks.ts">
+                  <a href="../src/listen/chunks.ts"><code>chunks.ts</code></a>
+                  <p>
+                    Ведёт индекс частей, сохранённых на устройстве, и учитывает
+                    занятое место.
+                  </p>
+                </li>
+                <li data-path="src/listen/downloader.ts">
+                  <a href="../src/listen/downloader.ts"
+                    ><code>downloader.ts</code></a
+                  >
+                  <p>
+                    Скачивает аудио частями, обновляет прогресс и удаляет
+                    выбранные офлайн-копии.
+                  </p>
+                </li>
+                <li data-path="src/listen/hub.ts">
+                  <a href="../src/listen/hub.ts"><code>hub.ts</code></a>
+                  <p>
+                    Небольшое подписываемое хранилище состояния, через которое
+                    React следит за плеером и синхронизацией.
+                  </p>
+                </li>
+                <li data-path="src/listen/idb-update.test.ts">
+                  <a href="../src/listen/idb-update.test.ts"
+                    ><code>idb-update.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет, что запись считается активной до подтверждения
+                    транзакции IndexedDB.
+                  </p>
+                </li>
+                <li data-path="src/listen/idb.ts">
+                  <a href="../src/listen/idb.ts"><code>idb.ts</code></a>
+                  <p>
+                    Открывает IndexedDB, читает и сохраняет библиотеку, очередь
+                    операций и черновики после commit транзакции.
+                  </p>
+                </li>
+                <li data-path="src/listen/platform.ts">
+                  <a href="../src/listen/platform.ts"
+                    ><code>platform.ts</code></a
+                  >
+                  <p>
+                    Обёртки доступа к возможностям браузера: service worker,
+                    оценка хранилища и блокировка сна экрана.
+                  </p>
+                </li>
+                <li data-path="src/listen/player.ts">
+                  <a href="../src/listen/player.ts"><code>player.ts</code></a>
+                  <p>
+                    Управляет HTML-аудио, перемоткой, скоростью, возобновлением
+                    и позицией на разных устройствах.
+                  </p>
+                </li>
+                <li data-path="src/listen/rules.test.ts">
+                  <a href="../src/listen/rules.test.ts"
+                    ><code>rules.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет перемотку, выбор свежей позиции, доступность
+                    частей, фильтры библиотеки и правила выводов.
+                  </p>
+                </li>
+                <li data-path="src/listen/rules.ts">
+                  <a href="../src/listen/rules.ts"><code>rules.ts</code></a>
+                  <p>
+                    Чистые правила плеера, приоритета аудиочастей, фильтрации
+                    библиотеки и порядка выводов.
+                  </p>
+                </li>
+                <li data-path="src/listen/start.ts">
+                  <a href="../src/listen/start.ts"><code>start.ts</code></a>
+                  <p>
+                    Запускает клиентские подсистемы «Слушать» и связывает их с
+                    безопасным обновлением приложения.
+                  </p>
+                </li>
+                <li data-path="src/listen/sync.test.ts">
+                  <a href="../src/listen/sync.test.ts"
+                    ><code>sync.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет отправку выводов, сохранённых до восстановления
+                    сессии.
+                  </p>
+                </li>
+                <li data-path="src/listen/sync.ts">
+                  <a href="../src/listen/sync.ts"><code>sync.ts</code></a>
+                  <p>
+                    Загружает библиотеку и отправляет очередь изменений, включая
+                    выводы, скорость и позиции.
+                  </p>
+                </li>
+                <li data-path="src/listen/updates-flow.test.ts">
+                  <a href="../src/listen/updates-flow.test.ts"
+                    ><code>updates-flow.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет загрузку новой версии при запуске и ожидание
+                    завершения активного воспроизведения.
+                  </p>
+                </li>
+                <li data-path="src/listen/updates.test.ts">
+                  <a href="../src/listen/updates.test.ts"
+                    ><code>updates.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет условия, при которых приложение может принять
+                    ожидающий service worker.
+                  </p>
+                </li>
+                <li data-path="src/listen/updates.ts">
+                  <a href="../src/listen/updates.ts"><code>updates.ts</code></a>
+                  <p>
+                    Координирует обновление service worker с открытыми формами и
+                    операциями, которые ещё выполняются.
+                  </p>
+                </li>
+                <li data-path="src/listen/uploader.ts">
+                  <a href="../src/listen/uploader.ts"
+                    ><code>uploader.ts</code></a
+                  >
+                  <p>
+                    Загружает локальный файл частями с возобновлением и
+                    показывает состояние передачи.
+                  </p>
+                </li>
+                <li data-path="src/listen/views.ts">
+                  <a href="../src/listen/views.ts"><code>views.ts</code></a>
+                  <p>
+                    Собирает из серверных и локальных данных представление
+                    выпуска для экрана, включая доступность офлайн.
+                  </p>
+                </li>
+                <li data-path="src/listen/voice.ts">
+                  <a href="../src/listen/voice.ts"><code>voice.ts</code></a>
+                  <p>
+                    Записывает голосовые выводы, хранит черновики и запускает
+                    очередь расшифровок, когда доступна сеть.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-listen" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/listen/</code
+                  ><span
+                    >Серверный API библиотеки, обработка медиа, файловое
+                    хранилище и очередь выпусков.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >12</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/listen/errors.test.ts">
+                  <a href="../src/server/listen/errors.test.ts"
+                    ><code>errors.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет перевод ошибок yt-dlp и ffmpeg в понятные
+                    сообщения.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/errors.ts">
+                  <a href="../src/server/listen/errors.ts"
+                    ><code>errors.ts</code></a
+                  >
+                  <p>
+                    Превращает ошибки внешних медиатулзов и источников в
+                    понятные статусы и сообщения.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/files.ts">
+                  <a href="../src/server/listen/files.ts"
+                    ><code>files.ts</code></a
+                  >
+                  <p>
+                    Определяет расположение аудио, обложек и временных загрузок
+                    и выполняет файловые операции.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/media.test.ts">
+                  <a href="../src/server/listen/media.test.ts"
+                    ><code>media.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет части медиаконвейера и разные формы метаданных или
+                    входа.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/media.ts">
+                  <a href="../src/server/listen/media.ts"
+                    ><code>media.ts</code></a
+                  >
+                  <p>
+                    Читает метаданные, получает медиа и приводит звук к формату
+                    Opus в WebM для плеера.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/routes.integration.test.ts">
+                  <a href="../src/server/listen/routes.integration.test.ts"
+                    ><code>routes.integration.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет API «Слушать» с PostgreSQL, включая загрузки,
+                    библиотеку, файлы и синхронизируемые данные.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/routes.ts">
+                  <a href="../src/server/listen/routes.ts"
+                    ><code>routes.ts</code></a
+                  >
+                  <p>
+                    Регистрирует HTTP-операции библиотеки, выводов, позиций,
+                    отдачи аудио и загрузок по частям.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/rules.test.ts">
+                  <a href="../src/server/listen/rules.test.ts"
+                    ><code>rules.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет правила серверных загрузок и хранилища, на которых
+                    основаны обработчики.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/rules.ts">
+                  <a href="../src/server/listen/rules.ts"
+                    ><code>rules.ts</code></a
+                  >
+                  <p>
+                    Вычисляет позиции очереди и диапазоны байтов и разрешает
+                    конфликты правок и удалений выводов.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/store.ts">
+                  <a href="../src/server/listen/store.ts"
+                    ><code>store.ts</code></a
+                  >
+                  <p>
+                    Объявляет отдельную схему PostgreSQL раздела «Слушать» и
+                    выполняет SQL-операции его библиотеки и очереди.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/tool.ts">
+                  <a href="../src/server/listen/tool.ts"
+                    ><code>tool.ts</code></a
+                  >
+                  <p>
+                    Запускает ffmpeg, ffprobe и yt-dlp, ведёт постоянную копию
+                    yt-dlp и обслуживает её обновление.
+                  </p>
+                </li>
+                <li data-path="src/server/listen/worker.ts">
+                  <a href="../src/server/listen/worker.ts"
+                    ><code>worker.ts</code></a
+                  >
+                  <p>
+                    Берёт выпуск из очереди, обрабатывает его, обновляет
+                    прогресс и чистит устаревшие файлы.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-sw" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/sw/</code
+                  ><span
+                    >Браузерный service worker для оболочки PWA, офлайн-аудио и
+                    обновлений.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >6</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/sw/index.ts">
+                  <a href="../src/sw/index.ts"><code>index.ts</code></a>
+                  <p>
+                    Service worker: кэширует оболочку, обслуживает офлайн-аудио
+                    и участвует в обновлении страницы.
+                  </p>
+                </li>
+                <li data-path="src/sw/range.test.ts">
+                  <a href="../src/sw/range.test.ts"
+                    ><code>range.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет HTTP Range для звука: обычный отрезок, суффикс и
+                    некорректные границы.
+                  </p>
+                </li>
+                <li data-path="src/sw/range.ts">
+                  <a href="../src/sw/range.ts"><code>range.ts</code></a>
+                  <p>
+                    Разбирает заголовок Range и вычисляет границы запрошенного
+                    отрезка аудио.
+                  </p>
+                </li>
+                <li data-path="src/sw/scope.test.ts">
+                  <a href="../src/sw/scope.test.ts"
+                    ><code>scope.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет распознавание окружения и событий service worker.
+                  </p>
+                </li>
+                <li data-path="src/sw/scope.ts">
+                  <a href="../src/sw/scope.ts"><code>scope.ts</code></a>
+                  <p>
+                    Описывает типы и проверки событий service worker и фоновой
+                    загрузки.
+                  </p>
+                </li>
+                <li data-path="src/sw/update.test.ts">
+                  <a href="../src/sw/update.test.ts"
+                    ><code>update.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет команды обновления и поведение worker с версиями
+                    оболочки.
+                  </p>
+                </li>
+              </ul>
+            </details>
+          </article>
+          <article class="catalog-group">
+            <h3>Прежние сценарии</h3>
+            <details id="folder-src-server-goal-report" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/goal-report/</code
+                  ><span
+                    >Генерация и доставка прежнего недельного анализа
+                    целей.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >7</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/goal-report/brief.test.ts">
+                  <a href="../src/server/goal-report/brief.test.ts"
+                    ><code>brief.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет формирование короткого действия из недельного
+                    отчёта и резервные варианты текста.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/brief.ts">
+                  <a href="../src/server/goal-report/brief.ts"
+                    ><code>brief.ts</code></a
+                  >
+                  <p>
+                    Формирует короткий план действий из целевого снимка и
+                    подготавливает его для показа.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/delivery.test.ts">
+                  <a href="../src/server/goal-report/delivery.test.ts"
+                    ><code>delivery.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет ключи, состояния и повтор доставки архивного
+                    отчёта.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/generate.test.ts">
+                  <a href="../src/server/goal-report/generate.test.ts"
+                    ><code>generate.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет периоды, границу исторической выборки и построение
+                    прежнего анализа целей.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/generate.ts">
+                  <a href="../src/server/goal-report/generate.ts"
+                    ><code>generate.ts</code></a
+                  >
+                  <p>
+                    Готовит данные на историческую границу завершённой недели,
+                    обращается к модели и сохраняет снимок.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/telegram.test.ts">
+                  <a href="../src/server/goal-report/telegram.test.ts"
+                    ><code>telegram.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет вид Telegram-сообщения с отчётом и ссылкой для
+                    открытия.
+                  </p>
+                </li>
+                <li data-path="src/server/goal-report/telegram.ts">
+                  <a href="../src/server/goal-report/telegram.ts"
+                    ><code>telegram.ts</code></a
+                  >
+                  <p>
+                    Формирует и отправляет Telegram-сообщение со ссылкой на
+                    сохранённый недельный отчёт.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-llm" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/llm/</code
+                  ><span
+                    >Сохранённые реализации провайдеров моделей и обработка их
+                    результатов.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >8</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/llm/agent.test.ts">
+                  <a href="../src/server/llm/agent.test.ts"
+                    ><code>agent.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет разбор вывода Claude, строгую схему и
+                    классификацию ошибок для повтора.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/agent.ts">
+                  <a href="../src/server/llm/agent.ts"><code>agent.ts</code></a>
+                  <p>
+                    Обращается к прежней CLI-интеграции Claude, разбирает ответы
+                    и ошибки выполнения.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/codex.test.ts">
+                  <a href="../src/server/llm/codex.test.ts"
+                    ><code>codex.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет аргументы и структурированный вывод архивного
+                    вызова Codex.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/codex.ts">
+                  <a href="../src/server/llm/codex.ts"><code>codex.ts</code></a>
+                  <p>
+                    Запускает прежнюю CLI-интеграцию Codex и читает её
+                    структурированный вывод.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/provider.test.ts">
+                  <a href="../src/server/llm/provider.test.ts"
+                    ><code>provider.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет выбор модели, работу её очереди и статусы
+                    доступности в прежнем режиме.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/provider.ts">
+                  <a href="../src/server/llm/provider.ts"
+                    ><code>provider.ts</code></a
+                  >
+                  <p>
+                    Выбирает провайдера модели, упорядочивает его запросы и
+                    формирует пробу доступности прежней конфигурации.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/report-reader.test.ts">
+                  <a href="../src/server/llm/report-reader.test.ts"
+                    ><code>report-reader.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет извлечение и валидацию текста отчёта из разных
+                    вариантов ответа модели.
+                  </p>
+                </li>
+                <li data-path="src/server/llm/report-reader.ts">
+                  <a href="../src/server/llm/report-reader.ts"
+                    ><code>report-reader.ts</code></a
+                  >
+                  <p>
+                    Разбирает и проверяет текстовые ответы модели для архивных
+                    сценариев отчётности.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-mentor" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/mentor/</code
+                  ><span
+                    >Подготовка старых отчётов и разбор входного текста.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >15</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/mentor/capture.test.ts">
+                  <a href="../src/server/mentor/capture.test.ts"
+                    ><code>capture.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет резервный черновик, проверку ссылок на каталог и
+                    подготовку текста для модели.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/capture.ts">
+                  <a href="../src/server/mentor/capture.ts"
+                    ><code>capture.ts</code></a
+                  >
+                  <p>
+                    Разбирает входной текст в черновик намерений и применяет
+                    подтверждённые операции.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/catalog.ts">
+                  <a href="../src/server/mentor/catalog.ts"
+                    ><code>catalog.ts</code></a
+                  >
+                  <p>
+                    Готовит каталог проектов и задач, по которому модель могла
+                    сопоставлять сущности.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/context.test.ts">
+                  <a href="../src/server/mentor/context.test.ts"
+                    ><code>context.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет состав и ограничения контекста прежнего ментора.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/context.ts">
+                  <a href="../src/server/mentor/context.ts"
+                    ><code>context.ts</code></a
+                  >
+                  <p>
+                    Собирает и дозирует проектный и личный контекст для прежних
+                    подсказок.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/facts.test.ts">
+                  <a href="../src/server/mentor/facts.test.ts"
+                    ><code>facts.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет формирование фактов о задачах, планах, событиях и
+                    напоминаниях.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/facts.ts">
+                  <a href="../src/server/mentor/facts.ts"
+                    ><code>facts.ts</code></a
+                  >
+                  <p>
+                    Вычисляет и оформляет факты дневного и недельного плана для
+                    модели и Telegram.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/prompt.test.ts">
+                  <a href="../src/server/mentor/prompt.test.ts"
+                    ><code>prompt.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет сборку подсказок отчётов из материалов в нужных
+                    пропорциях.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/prompt.ts">
+                  <a href="../src/server/mentor/prompt.ts"
+                    ><code>prompt.ts</code></a
+                  >
+                  <p>
+                    Собирает подсказки для утреннего, вечернего, недельного и
+                    месячного отчёта.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/report.ts">
+                  <a href="../src/server/mentor/report.ts"
+                    ><code>report.ts</code></a
+                  >
+                  <p>
+                    Собирает данные периода и роль ментора, вызывает модель и
+                    сохраняет архивный отчёт.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/roles.test.ts">
+                  <a href="../src/server/mentor/roles.test.ts"
+                    ><code>roles.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет выбор активной роли в разных наборах ролей
+                    ментора.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/roles.ts">
+                  <a href="../src/server/mentor/roles.ts"
+                    ><code>roles.ts</code></a
+                  >
+                  <p>Выбирает активную роль ментора по прежним правилам.</p>
+                </li>
+                <li data-path="src/server/mentor/scenario.ts">
+                  <a href="../src/server/mentor/scenario.ts"
+                    ><code>scenario.ts</code></a
+                  >
+                  <p>
+                    Даёт обзор и примеры итоговых подсказок разных ИИ-сценариев.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/text.test.ts">
+                  <a href="../src/server/mentor/text.test.ts"
+                    ><code>text.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет ключи и содержание редактируемых подсказок старых
+                    сценариев.
+                  </p>
+                </li>
+                <li data-path="src/server/mentor/text.ts">
+                  <a href="../src/server/mentor/text.ts"
+                    ><code>text.ts</code></a
+                  >
+                  <p>
+                    Хранит ключи, базовые тексты и правила редактирования
+                    подсказок модели.
+                  </p>
+                </li>
+              </ul>
+            </details>
+            <details id="folder-src-server-telegram" class="folder">
+              <summary>
+                <span class="folder-name"
+                  ><code>src/server/telegram/</code
+                  ><span
+                    >Сохранённый код бота, сообщений и напоминаний.</span
+                  ></span
+                ><span class="folder-count" aria-label="Количество файлов"
+                  >8</span
+                >
+              </summary>
+              <ul class="file-list">
+                <li data-path="src/server/telegram/access.test.ts">
+                  <a href="../src/server/telegram/access.test.ts"
+                    ><code>access.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет ограничение доступа бота по отправителю и чату.
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/api.test.ts">
+                  <a href="../src/server/telegram/api.test.ts"
+                    ><code>api.test.ts</code></a
+                  >
+                  <p>Проверяет обработку вызовов Bot API и ошибок Telegram.</p>
+                </li>
+                <li data-path="src/server/telegram/api.ts">
+                  <a href="../src/server/telegram/api.ts"
+                    ><code>api.ts</code></a
+                  >
+                  <p>
+                    Транспорт старого Telegram Bot API для сообщений, обновлений
+                    и файлов.
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/bot.ts">
+                  <a href="../src/server/telegram/bot.ts"
+                    ><code>bot.ts</code></a
+                  >
+                  <p>
+                    Обрабатывает старые Telegram-команды, сообщения, голос и
+                    нажатия кнопок.
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/remind.test.ts">
+                  <a href="../src/server/telegram/remind.test.ts"
+                    ><code>remind.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет тексты, кнопки и разбор ответа в архивном
+                    напоминании.
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/remind.ts">
+                  <a href="../src/server/telegram/remind.ts"
+                    ><code>remind.ts</code></a
+                  >
+                  <p>
+                    Формирует напоминания и обрабатывает ответы «сделано» или
+                    «перенести».
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/render.test.ts">
+                  <a href="../src/server/telegram/render.test.ts"
+                    ><code>render.test.ts</code></a
+                  >
+                  <p>
+                    Проверяет форматирование сообщений, экранирование HTML и
+                    разделение длинного текста.
+                  </p>
+                </li>
+                <li data-path="src/server/telegram/render.ts">
+                  <a href="../src/server/telegram/render.ts"
+                    ><code>render.ts</code></a
+                  >
+                  <p>
+                    Форматирует для Telegram отчёты, списки и черновики,
+                    экранирует HTML и делит длинный текст.
+                  </p>
+                </li>
+              </ul>
+            </details>
+          </article>
+        </section>
+
+        <footer><a href="#top">К началу документа ↑</a></footer>
+      </main>
+    </div>
+    <script>
+      (() => {
+        "use strict";
+        const search = document.getElementById("file-search");
+        const query = document.getElementById("query");
+        const status = document.getElementById("search-status");
+        const groups = Array.from(document.querySelectorAll(".catalog-group"));
+        const folders = Array.from(
+          document.querySelectorAll(".folder"),
+          (element) => ({
+            element,
+            count: element.querySelector(".folder-count"),
+            files: Array.from(
+              element.querySelectorAll(".file-list li"),
+              (row) => ({
+                row,
+                text: (
+                  row.dataset.path +
+                  " " +
+                  row.textContent
+                ).toLocaleLowerCase("ru"),
+              }),
+            ),
+          }),
+        );
+        let openBeforeSearch = null;
+
+        function filter() {
+          const words = query.value
+            .toLocaleLowerCase("ru")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+          if (words.length && openBeforeSearch === null) {
+            openBeforeSearch = new Set(
+              folders
+                .filter(({ element }) => element.open)
+                .map(({ element }) => element),
+            );
+          }
+          let total = 0;
+          for (const folder of folders) {
+            let matches = 0;
+            for (const { row, text } of folder.files) {
+              const match = words.every((word) => text.includes(word));
+              row.hidden = !match;
+              if (match) matches += 1;
+            }
+            folder.count.textContent = String(matches);
+            folder.element.hidden = matches === 0;
+            if (words.length) {
+              folder.element.open = matches > 0;
+            } else if (openBeforeSearch !== null) {
+              folder.element.open = openBeforeSearch.has(folder.element);
+            }
+            total += matches;
+          }
+          if (!words.length) openBeforeSearch = null;
+          for (const group of groups) {
+            group.hidden = !group.querySelector(".folder:not([hidden])");
+          }
+          status.textContent = words.length
+            ? total
+              ? "Найдено файлов — " + total
+              : "Файлов по запросу нет."
+            : "Введите часть пути или слова из описания.";
+        }
+
+        function openLinkedFolder() {
+          const folder = document.getElementById(location.hash.slice(1));
+          if (!folder || !folder.classList.contains("folder")) return;
+          if (query.value) {
+            query.value = "";
+            filter();
+          }
+          folder.open = true;
+          folder.scrollIntoView({ block: "start" });
+        }
+
+        search.hidden = false;
+        query.addEventListener("input", filter);
+        window.addEventListener("hashchange", openLinkedFolder);
+        document.querySelectorAll('.tile[href^="#folder-"]').forEach((link) => {
+          link.addEventListener("click", () => {
+            if (location.hash === link.hash) openLinkedFolder();
+          });
+        });
+        openLinkedFolder();
+      })();
+    </script>
+  </body>
+</html>
